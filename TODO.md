@@ -6,7 +6,38 @@ réception partielle et contrôle qualité, rapprochement à trois pièces, fact
 > Règle du prof : **« Un écran CRUD ne suffit pas : chaque transition doit respecter le métier. »**
 > Toute action sensible doit être **autorisée, horodatée et auditée**. Chaque mouvement est **relié à son document d'origine**.
 
-Stack : Spring Boot 4.2 · Java 21 · PostgreSQL · Thymeleaf + Bootstrap 5 (maquette dans `src/main/resources/templates`).
+Stack : Spring Boot 4.2 · Java 21 · PostgreSQL · Thymeleaf + Bootstrap 5 (maquette dans `maquette/`).
+
+---
+
+## État d'avancement (branche `dev`)
+
+Fait — une branche `feature/*` par fonctionnalité, fusionnée dans `dev` :
+
+- [x] Configuration, PostgreSQL (`database/init.sql`), H2 pour les tests
+- [x] Connexion, rôles, un espace et un menu par rôle, contrôle d'accès côté serveur
+- [x] Référentiels : directions, utilisateurs, produits, fournisseurs, budgets, seuils et paramètres
+- [x] Journal d'audit sur chaque transition
+- [x] Demande d'achat : brouillon, soumission, vues mes demandes / direction / toutes
+- [x] Validation budgétaire par seuil (Chef comptable ou DF), créateur ≠ validateur, motif de rejet
+- [x] Vérification du stock, dispatch total ou partiel, lancement de l'achat
+- [x] Pro-formas (minimum paramétrable), comparaison multicritère, choix motivé du fournisseur
+- [x] Approbation cumulative N1 (directeur) / N2 (DF) / N3 (DG), décision directe de la DG
+- [x] Bon de commande depuis la pro-forma retenue, engagement du budget
+- [x] Réception BL/BR : accepté / refusé / quarantaine, BRT et RAL générés, RAL recalculé
+- [x] Quarantaine : libération après échéance ou retour fournisseur
+- [x] Réclamation fournisseur préremplie, enregistrée puis envoyée par `mailto:`
+- [x] Facture : refus sans BR, anti-doublon, rapprochement à trois pièces, décision Finance
+- [x] Paiements partiels, consommation du budget, clôture du BC et DA terminée
+- [x] Tableaux de bord par espace (indicateurs et tâches à faire)
+
+Reste à faire / simplifications actuelles :
+
+- [ ] Avenants de BC (versions) et revalidation
+- [ ] Un paiement affecté à plusieurs factures (aujourd'hui : un paiement = une facture)
+- [ ] Quarantaine : états REMPLACE et REBUTEE ; RAL : clôture manuelle du reliquat
+- [ ] Envoi de mail SMTP réel (aujourd'hui : `mailto:`), pièces jointes (scan BL, pro-forma)
+- [ ] Migrations Flyway à la place de `ddl-auto=update`
 
 ---
 
