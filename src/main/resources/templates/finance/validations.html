@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Validation budgétaire', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Finance</li><li class="breadcrumb-item">Validation budgétaire</li></ol></nav>
+            <h1>Validation budgétaire</h1>
+        </div>
+    </div>
+
+    <div class="alert alert-info small">
+        <i class="bi bi-info-circle"></i> Règles :
+        <span th:each="s, i : ${seuils}">
+            <th:block th:if="${s.montantMax != null}" th:text="'≤ ' + ${@fmt.montant(s.montantMax)} + ' Ar → ' + ${s.role.libelle}"></th:block>
+            <th:block th:if="${s.montantMax == null}" th:text="'au-delà → ' + ${s.role.libelle}"></th:block>
+            <th:block th:unless="${i.last}"> ; </th:block>
+        </span>.
+        Le créateur d'une demande ne peut pas la valider.
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Réf.</th><th>Direction</th><th>Demandeur</th><th class="num">Montant</th><th class="num">Budget disponible</th><th>Niveau requis</th><th>Décision</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${lignes}" th:classappend="${l.depasseBudget()} ? 'match-ko'">
+                    <td><a th:href="@{/demandes/{id}(id=${l.demande().id})}" th:text="${l.demande().reference}"></a></td>
+                    <td th:text="${l.demande().direction.nom}"></td>
+                    <td th:text="${l.demande().demandeur.nom}"></td>
+                    <td class="num" th:text="${@fmt.montant(l.demande().montantEstime())}"></td>
+                    <td class="num" th:text="${@fmt.montant(l.budgetDisponible())}"></td>
+                    <td><span class="badge bg-info-subtle text-info-emphasis" th:text="${l.roleRequis().libelle}"></span></td>
+                    <td class="actions">
+                        <form th:if="${l.peutDecider()}" th:action="@{/finance/validations/{id}(id=${l.demande().id})}" method="post" class="d-flex gap-2 align-items-center">
+                            <input class="form-control form-control-sm" name="motif" placeholder="Motif" style="min-width: 10rem">
+                            <button class="btn btn-sm btn-success" name="decision" value="APPROUVEE" type="submit" th:disabled="${l.depasseBudget()}">Valider</button>
+                            <button class="btn btn-sm btn-outline-danger" name="decision" value="REJETEE" type="submit">Rejeter</button>
+                        </form>
+                        <span th:unless="${l.peutDecider()}" class="small text-muted"><i class="bi bi-lock"></i> <span th:text="${l.raisonBlocage()}"></span></span>
+                        <div th:if="${l.depasseBudget()}" class="small text-danger"><i class="bi bi-exclamation-triangle"></i> Dépasse le budget</div>
+                    </td>
+                </tr>
+                <tr th:if="${lignes.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucune demande en attente de validation budgétaire.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

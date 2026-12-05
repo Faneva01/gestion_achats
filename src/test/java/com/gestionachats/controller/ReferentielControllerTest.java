@@ -32,6 +32,7 @@ class ReferentielControllerTest {
     @WithUserDetails("hery@societe.mg")
     void chefComptableVoitLesBudgetsMaisNePeutPasLesModifier() throws Exception {
         mockMvc.perform(get("/budgets")).andExpect(status().isOk());
+        mockMvc.perform(get("/finance/validations")).andExpect(status().isOk());
         mockMvc.perform(post("/budgets").with(csrf())
                         .param("directionId", "1").param("annee", "2026").param("montantAlloue", "1"))
                 .andExpect(status().isForbidden());
