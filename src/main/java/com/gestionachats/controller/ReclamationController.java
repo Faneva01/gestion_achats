@@ -42,8 +42,12 @@ public class ReclamationController {
     public String enregistrer(@PathVariable Long commandeId, @PathVariable Long ligneId,
                               @ModelAttribute Reclamation reclamation, RedirectAttributes redirect) {
         Reclamation enregistree = reclamationService.enregistrer(commandeId, ligneId, reclamation, utilisateurConnecte.get());
-        redirect.addFlashAttribute("succes", "Réclamation enregistrée : votre messagerie va s’ouvrir.");
-        redirect.addFlashAttribute("ouvrirMail", true);
+        if (enregistree.isEnvoyee()) {
+            redirect.addFlashAttribute("succes", "Réclamation enregistrée et envoyée par mail à " + enregistree.getDestinataire() + ".");
+        } else {
+            redirect.addFlashAttribute("erreur", "Réclamation enregistrée mais le mail n’a pas pu être envoyé : "
+                    + "utilisez le bouton « Ouvrir dans la messagerie ».");
+        }
         return "redirect:/reclamations/" + enregistree.getId();
     }
 

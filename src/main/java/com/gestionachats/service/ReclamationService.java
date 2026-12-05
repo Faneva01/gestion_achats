@@ -18,13 +18,16 @@ public class ReclamationService {
     private final ReclamationRepository reclamationRepository;
     private final CommandeService commandeService;
     private final ReceptionService receptionService;
+    private final MailService mailService;
     private final AuditService auditService;
 
     public ReclamationService(ReclamationRepository reclamationRepository, CommandeService commandeService,
-                              ReceptionService receptionService, AuditService auditService) {
+                              ReceptionService receptionService, MailService mailService,
+                              AuditService auditService) {
         this.reclamationRepository = reclamationRepository;
         this.commandeService = commandeService;
         this.receptionService = receptionService;
+        this.mailService = mailService;
         this.auditService = auditService;
     }
 
@@ -61,6 +64,9 @@ public class ReclamationService {
         saisie.setLigneCommande(ligne);
         saisie.setAuteur(auteur);
         saisie.setDate(LocalDateTime.now());
+        if (mailService.envoyer(saisie.getDestinataire(), saisie.getObjet(), saisie.getMessage())) {
+            saisie.marquerEnvoyee();
+        }
         reclamationRepository.save(saisie);
         auditService.enregistrer("RECLAMATION", ligne.getBonCommande().getNumero(), null,
                 saisie.getMotif() + " × " + saisie.getQuantite(), saisie.getCommentaire());

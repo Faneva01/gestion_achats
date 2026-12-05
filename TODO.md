@@ -26,7 +26,7 @@ Fait — une branche `feature/*` par fonctionnalité, fusionnée dans `dev` :
 - [x] Bon de commande depuis la pro-forma retenue, engagement du budget
 - [x] Réception BL/BR : accepté / refusé / quarantaine, BRT et RAL générés, RAL recalculé
 - [x] Quarantaine : libération après échéance ou retour fournisseur
-- [x] Réclamation fournisseur préremplie, enregistrée puis envoyée par `mailto:`
+- [x] Réclamation fournisseur préremplie, enregistrée puis envoyée par mail (SMTP, secret hors dépôt dans `~/.gestionachats/mail.properties`)
 - [x] Facture : refus sans BR, anti-doublon, rapprochement à trois pièces, décision Finance
 - [x] Paiements partiels, consommation du budget, clôture du BC et DA terminée
 - [x] Tableaux de bord par espace (indicateurs et tâches à faire)
@@ -36,7 +36,7 @@ Reste à faire / simplifications actuelles :
 - [ ] Avenants de BC (versions) et revalidation
 - [ ] Un paiement affecté à plusieurs factures (aujourd'hui : un paiement = une facture)
 - [ ] Quarantaine : états REMPLACE et REBUTEE ; RAL : clôture manuelle du reliquat
-- [ ] Envoi de mail SMTP réel (aujourd'hui : `mailto:`), pièces jointes (scan BL, pro-forma)
+- [ ] Pièces jointes (scan BL, pro-forma)
 - [ ] Migrations Flyway à la place de `ddl-auto=update`
 
 ---
