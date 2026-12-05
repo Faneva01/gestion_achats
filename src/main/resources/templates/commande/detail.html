@@ -12,6 +12,9 @@
             <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
             <a class="btn btn-primary" th:if="${commande.statut.name() == 'ENVOYE' or commande.statut.name() == 'RECEPTION_PARTIELLE'}"
                th:href="@{/receptions/nouvelle/{id}(id=${commande.id})}"><i class="bi bi-truck"></i> Réceptionner</a>
+            <form th:if="${peutEtreCloturee and utilisateur.aUnDesRoles('RESP_ACHAT')}" th:action="@{/commandes/{id}/cloturer(id=${commande.id})}" method="post" class="m-0">
+                <button class="btn btn-dark"><i class="bi bi-flag"></i> Clôturer et marquer la DA terminée</button>
+            </form>
         </div>
     </div>
 
@@ -62,6 +65,25 @@
                    th:text="${r.numero} + ' (BL ' + ${r.numeroBL} + ')'"></a>
             </div>
         </th:block>
+    </div>
+
+    <div class="card mb-3" th:if="${!factures.isEmpty()}">
+        <div class="card-header">Factures</div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Facture</th><th>Date</th><th class="num">À payer</th><th class="num">Reste</th><th>Statut</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${factures}">
+                    <td><a th:href="@{/factures/{id}(id=${f.id})}" th:text="${f.numero}" th:if="${utilisateur.aUnDesRoles('RESP_ACHAT', 'DIRECTION_GENERALE')}"></a>
+                        <span th:unless="${utilisateur.aUnDesRoles('RESP_ACHAT', 'DIRECTION_GENERALE')}" th:text="${f.numero}"></span></td>
+                    <td th:text="${@fmt.date(f.dateFacture)}"></td>
+                    <td class="num" th:text="${f.montantAPayer != null} ? ${@fmt.montant(f.montantAPayer)} : '—'"></td>
+                    <td class="num" th:text="${@fmt.montant(f.resteAPayer())}"></td>
+                    <td><span th:replace="~{fragments/composants :: statut(${f.statut})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="card mb-3">

@@ -31,7 +31,7 @@
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover">
-                <thead><tr><th>Facture</th><th>Fournisseur</th><th>BC</th><th>Date</th><th class="num">Total TTC</th><th class="num">À payer</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+                <thead><tr><th>Facture</th><th>Fournisseur</th><th>BC</th><th>Date</th><th class="num">Total TTC</th><th class="num">À payer</th><th class="num">Reste</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="f : ${factures}">
                     <td th:text="${f.numero}"></td>
@@ -40,11 +40,13 @@
                     <td th:text="${@fmt.date(f.dateFacture)}"></td>
                     <td class="num" th:text="${@fmt.montant(f.totalTTC())}"></td>
                     <td class="num" th:text="${f.montantAPayer != null} ? ${@fmt.montant(f.montantAPayer)} : '—'"></td>
+                    <td class="num" th:text="${@fmt.montant(f.resteAPayer())}"></td>
                     <td th:text="${@fmt.date(f.dateEcheance)}"></td>
                     <td><span th:replace="~{fragments/composants :: statut(${f.statut})}"></span></td>
-                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/factures/{id}(id=${f.id})}"><i class="bi bi-eye"></i></a></td>
+                    <td class="actions"><a class="btn btn-sm" th:classappend="${f.estPayable() or f.statut.name() == 'BLOQUEE'} ? 'btn-primary' : 'btn-light'"
+                           th:href="@{/factures/{id}(id=${f.id})}"><i class="bi" th:classappend="${f.estPayable()} ? 'bi-cash' : 'bi-eye'"></i></a></td>
                 </tr>
-                <tr th:if="${factures.isEmpty()}"><td colspan="9" class="text-center text-muted py-4">Aucune facture.</td></tr>
+                <tr th:if="${factures.isEmpty()}"><td colspan="10" class="text-center text-muted py-4">Aucune facture.</td></tr>
                 </tbody>
             </table>
         </div>

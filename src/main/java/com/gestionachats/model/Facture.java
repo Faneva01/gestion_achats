@@ -55,6 +55,10 @@ public class Facture {
     @OrderBy("id")
     private List<LigneFacture> lignes = new ArrayList<>();
 
+    @OneToMany(mappedBy = "facture", cascade = CascadeType.ALL)
+    @OrderBy("id")
+    private List<Paiement> paiements = new ArrayList<>();
+
     protected Facture() {
     }
 
@@ -82,6 +86,26 @@ public class Facture {
 
     public BigDecimal totalTTC() {
         return totalHT().add(totalTVA());
+    }
+
+    public void ajouterPaiement(Paiement paiement) {
+        paiements.add(paiement);
+    }
+
+    public BigDecimal montantPaye() {
+        return paiements.stream().map(Paiement::getMontant).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal resteAPayer() {
+        return montantAPayer == null ? BigDecimal.ZERO : montantAPayer.subtract(montantPaye());
+    }
+
+    public boolean estPayable() {
+        return statut == StatutFacture.A_PAYER || statut == StatutFacture.PARTIELLEMENT_PAYEE;
+    }
+
+    public boolean estTraitee() {
+        return statut == StatutFacture.SOLDEE || statut == StatutFacture.REJETEE;
     }
 
     public BigDecimal montantPayableAccepte() {
@@ -154,5 +178,9 @@ public class Facture {
 
     public List<LigneFacture> getLignes() {
         return lignes;
+    }
+
+    public List<Paiement> getPaiements() {
+        return paiements;
     }
 }

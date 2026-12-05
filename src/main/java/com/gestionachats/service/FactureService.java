@@ -12,7 +12,9 @@ import com.gestionachats.model.StatutCommande;
 import com.gestionachats.model.StatutFacture;
 import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.FactureRepository;
+import com.gestionachats.model.Paiement;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,15 +26,17 @@ public class FactureService {
     private final CommandeService commandeService;
     private final ReceptionService receptionService;
     private final ParametreService parametreService;
+    private final BudgetService budgetService;
     private final AuditService auditService;
 
     public FactureService(FactureRepository factureRepository, CommandeService commandeService,
                           ReceptionService receptionService, ParametreService parametreService,
-                          AuditService auditService) {
+                          BudgetService budgetService, AuditService auditService) {
         this.factureRepository = factureRepository;
         this.commandeService = commandeService;
         this.receptionService = receptionService;
         this.parametreService = parametreService;
+        this.budgetService = budgetService;
         this.auditService = auditService;
     }
 
@@ -119,6 +123,43 @@ public class FactureService {
         }
         auditService.enregistrer("DECISION_FACTURE", facture.getNumero(), StatutFacture.BLOQUEE,
                 facture.getStatut(), decision.getLibelle() + (motif == null ? "" : " — " + motif));
+    }
+
+    @Transactional
+    public void payer(Long factureId, BigDecimal montant, LocalDate date, String mode, String reference,
+                      Utilisateur utilisateur) {
+        Facture facture = trouver(factureId);
+        if (!facture.estPayable()) {
+            throw new RegleMetierException("La facture " + facture.getNumero() + " n'est pas à payer");
+        }
+        if (montant == null || montant.signum() <= 0 || montant.compareTo(facture.resteAPayer()) > 0) {
+            throw new RegleMetierException("Le montant doit être compris entre 0 et le reste à payer ("
+                    + facture.resteAPayer().toPlainString() + " Ar)");
+        }
+
+        StatutFacture ancien = facture.getStatut();
+        facture.ajouterPaiement(new Paiement(facture, montant, date == null ? LocalDate.now() : date, mode, reference, utilisateur));
+        facture.setStatut(facture.resteAPayer().signum() == 0 ? StatutFacture.SOLDEE : StatutFacture.PARTIELLEMENT_PAYEE);
+        budgetService.consommer(facture.getBonCommande().getDemande().getDirection(), montant);
+        auditService.enregistrer("PAIEMENT", facture.getNumero(), ancien, facture.getStatut(),
+                montant.toPlainString() + " Ar " + (mode == null ? "" : mode));
+    }
+
+    public boolean peutEtreCloturee(BonCommande commande) {
+        List<Facture> factures = facturesDe(commande);
+        return commande.getStatut() == StatutCommande.RECEPTIONNE
+                && !commande.resteAFacturer()
+                && !factures.isEmpty()
+                && factures.stream().allMatch(Facture::estTraitee);
+    }
+
+    @Transactional
+    public void cloturer(Long commandeId) {
+        BonCommande commande = commandeService.trouver(commandeId);
+        if (!peutEtreCloturee(commande)) {
+            throw new RegleMetierException("Clôture impossible : la commande doit être réceptionnée, facturée et soldée");
+        }
+        commandeService.cloturer(commande);
     }
 
     private void accepter(Facture facture, BigDecimal montant, boolean seulementAccepte) {
