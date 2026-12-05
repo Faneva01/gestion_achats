@@ -52,4 +52,19 @@ class PagesTest {
         scenario.demandeSoumise("paul@societe.mg", "P-004", 10, "800");
         afficher("/finance/validations", "/budgets", "/parametres", "/espace/finance");
     }
+
+    @Test
+    @WithUserDetails("mamy@societe.mg")
+    void pagesDeLaDirectionGenerale() throws Exception {
+        scenario.demandeEnApprobation("MP-001", 5000, "3500");
+        scenario.demandeEnApprobation("P-005", 2, "900000");
+        afficher("/approbations", "/espace/direction-generale", "/audit", "/budgets");
+    }
+
+    @Test
+    @WithUserDetails("fara@societe.mg")
+    void pagesDuDirecteurIT() throws Exception {
+        scenario.demandeEnApprobation("P-005", 2, "900000");
+        afficher("/approbations", "/espace/direction", "/demandes?vue=direction");
+    }
 }

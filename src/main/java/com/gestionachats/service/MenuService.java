@@ -28,6 +28,7 @@ public class MenuService {
     private static final MenuItem CONSULTATIONS = new MenuItem("/achat/consultations", "bi-receipt", "Pro-formas & comparaison");
     private static final MenuItem STOCK = new MenuItem("/stock", "bi-boxes", "État du stock");
     private static final MenuItem MOUVEMENTS = new MenuItem("/stock/mouvements", "bi-arrow-left-right", "Mouvements");
+    private static final MenuItem APPROBATIONS = new MenuItem("/approbations", "bi-patch-check", "Approbations");
     private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
@@ -61,10 +62,12 @@ public class MenuService {
                     new MenuSection("Paramétrage", List.of(PARAMETRES, FOURNISSEURS, PRODUITS, BUDGETS)),
                     new MenuSection("Traçabilité", List.of(AUDIT)));
             case DIRECTION_GENERALE -> List.of(
+                    new MenuSection("Décisions", List.of(APPROBATIONS)),
                     new MenuSection("Suivi", List.of(BUDGETS)),
                     new MenuSection("Contrôle", List.of(AUDIT)));
             case DIRECTION_FINANCIERE -> List.of(
                     new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)),
+                    new MenuSection("Approbation", List.of(APPROBATIONS)),
                     new MenuSection("Paramétrage", List.of(PARAMETRES)));
             case CHEF_COMPTABLE -> List.of(
                     new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)));
@@ -74,6 +77,8 @@ public class MenuService {
                     new MenuSection("Référentiels", List.of(FOURNISSEURS, PRODUITS)));
             case MAGASINIER -> List.of(
                     new MenuSection("Stock", List.of(STOCK, MOUVEMENTS)));
+            case DIRECTEUR -> List.of(
+                    new MenuSection("Validation", List.of(APPROBATIONS)));
             default -> List.of();
         };
     }
