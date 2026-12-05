@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('État du stock', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Stock</li><li class="breadcrumb-item">État</li></ol></nav>
+            <h1>État du stock</h1>
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Code</th><th>Produit</th><th>Type</th><th class="num">Disponible</th><th class="num">Quarantaine</th><th class="num">Seuil mini</th><th>Alerte</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stocks}" th:classappend="${s.sousLeSeuil()} ? 'match-warn'">
+                    <td th:text="${s.produit.code}"></td>
+                    <td th:text="${s.produit.designation}"></td>
+                    <td th:text="${s.produit.type.libelle}"></td>
+                    <td class="num" th:text="${@fmt.nombre(s.quantiteDisponible)} + ' ' + ${s.produit.unite}"></td>
+                    <td class="num" th:text="${@fmt.nombre(s.quantiteQuarantaine)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(s.produit.seuilMinimum)}"></td>
+                    <td><span th:if="${s.sousLeSeuil()}" class="badge badge-status st-attente">Sous le seuil</span></td>
+                </tr>
+                <tr th:if="${stocks.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucun stock.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

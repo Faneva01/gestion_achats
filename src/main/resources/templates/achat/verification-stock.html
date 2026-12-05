@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Vérification du stock', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Service Achat</li><li class="breadcrumb-item">Vérification stock</li></ol></nav>
+            <h1>Vérification du stock</h1>
+        </div>
+    </div>
+    <div class="alert alert-secondary small">
+        <i class="bi bi-info-circle"></i> Pour chaque demande validée par la finance : si le produit est en magasin, on le
+        <b>dispatche</b> (la demande est close si tout est servi) ; sinon on <b>lance l'achat</b> (consultation des fournisseurs).
+    </div>
+
+    <div class="card mb-3" th:each="d : ${demandes}">
+        <div class="card-header">
+            <span>
+                <a th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.reference}"></a>
+                <span class="text-muted fw-normal small" th:text="' — ' + ${d.direction.nom} + ' — ' + ${d.type.libelle}"></span>
+            </span>
+            <div class="d-flex gap-2">
+                <form th:action="@{/achat/demandes/{id}/dispatcher(id=${d.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-box-arrow-right"></i> Dispatcher le disponible</button>
+                </form>
+                <form th:action="@{/achat/demandes/{id}/lancer-achat(id=${d.id})}" method="post">
+                    <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-cart-plus"></i> Lancer l'achat du reste</button>
+                </form>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Produit</th><th class="num">Demandé</th><th class="num">Déjà servi</th><th class="num">Reste</th><th class="num">En stock</th><th>Situation</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${d.lignes}" th:with="dispo=${@stockService.disponible(l.produit)}">
+                    <td th:text="${l.produit.designation}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantite)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteDispatchee)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteAAcheter())}"></td>
+                    <td class="num" th:text="${@fmt.nombre(dispo)}"></td>
+                    <td>
+                        <span th:if="${l.quantiteAAcheter() == 0}" class="badge badge-status st-termine">Servi</span>
+                        <span th:if="${l.quantiteAAcheter() > 0 and dispo >= l.quantiteAAcheter()}" class="badge badge-status st-valide">Disponible</span>
+                        <span th:if="${l.quantiteAAcheter() > 0 and dispo > 0 and dispo < l.quantiteAAcheter()}" class="badge badge-status st-attente">Partiel</span>
+                        <span th:if="${l.quantiteAAcheter() > 0 and dispo == 0}" class="badge badge-status st-rejete">Indisponible</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card" th:if="${demandes.isEmpty()}">
+        <div class="card-body text-center text-muted py-4">Aucune demande validée en attente de traitement.</div>
+    </div>
+</div>
+</body>
+</html>

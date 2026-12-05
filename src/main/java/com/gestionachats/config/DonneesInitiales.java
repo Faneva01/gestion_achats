@@ -17,6 +17,7 @@ import com.gestionachats.repository.ParametreRepository;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.repository.SeuilValidationRepository;
 import com.gestionachats.repository.UtilisateurRepository;
+import com.gestionachats.service.StockService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.springframework.boot.CommandLineRunner;
@@ -36,6 +37,7 @@ public class DonneesInitiales implements CommandLineRunner {
     private final BudgetRepository budgetRepository;
     private final SeuilValidationRepository seuilRepository;
     private final ParametreRepository parametreRepository;
+    private final StockService stockService;
     private final PasswordEncoder passwordEncoder;
 
     public DonneesInitiales(DirectionRepository directionRepository,
@@ -45,6 +47,7 @@ public class DonneesInitiales implements CommandLineRunner {
                             BudgetRepository budgetRepository,
                             SeuilValidationRepository seuilRepository,
                             ParametreRepository parametreRepository,
+                            StockService stockService,
                             PasswordEncoder passwordEncoder) {
         this.directionRepository = directionRepository;
         this.utilisateurRepository = utilisateurRepository;
@@ -53,6 +56,7 @@ public class DonneesInitiales implements CommandLineRunner {
         this.budgetRepository = budgetRepository;
         this.seuilRepository = seuilRepository;
         this.parametreRepository = parametreRepository;
+        this.stockService = stockService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -111,6 +115,17 @@ public class DonneesInitiales implements CommandLineRunner {
         fournisseurRepository.save(new Fournisseur("F-004", "INFOSTORE", "contact@infostore.mg", "034 00 000 04"));
         fournisseurRepository.save(new Fournisseur("F-005", "PAPMAD", "commercial@papmad.mg", "034 00 000 05"));
         fournisseurRepository.save(new Fournisseur("F-006", "BUROMAD", "vente@buromad.mg", "034 00 000 06"));
+
+        stockService.entrer(produitParCode("P-001"), 4, "Stock initial");
+        stockService.entrer(produitParCode("P-003"), 20, "Stock initial");
+        stockService.entrer(produitParCode("P-004"), 340, "Stock initial");
+    }
+
+    private Produit produitParCode(String code) {
+        return produitRepository.findAll().stream()
+                .filter(produit -> produit.getCode().equals(code))
+                .findFirst()
+                .orElseThrow();
     }
 
     private void creerBudgets() {
