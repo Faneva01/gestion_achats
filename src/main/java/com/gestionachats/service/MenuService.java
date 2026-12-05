@@ -23,6 +23,7 @@ public class MenuService {
     private static final MenuItem FOURNISSEURS = new MenuItem("/fournisseurs", "bi-building", "Fournisseurs");
     private static final MenuItem PRODUITS = new MenuItem("/produits", "bi-tags", "Produits");
     private static final MenuItem BUDGETS = new MenuItem("/budgets", "bi-wallet2", "Budgets");
+    private static final MenuItem VALIDATION_BUDGET = new MenuItem("/finance/validations", "bi-cash-coin", "Validation budgétaire");
     private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
@@ -59,10 +60,10 @@ public class MenuService {
                     new MenuSection("Suivi", List.of(BUDGETS)),
                     new MenuSection("Contrôle", List.of(AUDIT)));
             case DIRECTION_FINANCIERE -> List.of(
-                    new MenuSection("Budget", List.of(BUDGETS)),
+                    new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)),
                     new MenuSection("Paramétrage", List.of(PARAMETRES)));
             case CHEF_COMPTABLE -> List.of(
-                    new MenuSection("Budget", List.of(BUDGETS)));
+                    new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)));
             case RESP_ACHAT -> List.of(
                     new MenuSection("Référentiels", List.of(FOURNISSEURS, PRODUITS)));
             default -> List.of();
