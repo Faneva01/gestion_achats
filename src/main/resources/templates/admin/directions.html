@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Directions', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Administration</li><li class="breadcrumb-item">Directions</li></ol></nav>
+            <h1>Directions</h1>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Code</th><th>Nom</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${directions}">
+                            <td th:text="${d.code}"></td>
+                            <td th:text="${d.nom}"></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/directions(id=${d.id})}"><i class="bi bi-pencil"></i></a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header" th:text="${selection == null} ? 'Nouvelle direction' : 'Modifier ' + ${selection.nom}"></div>
+                <div class="card-body">
+                    <form th:action="@{/admin/directions}" method="post" class="row g-3">
+                        <input type="hidden" name="id" th:value="${selection?.id}">
+                        <div class="col-md-4"><label class="form-label required">Code</label><input class="form-control" name="code" th:value="${selection?.code}" required></div>
+                        <div class="col-md-8"><label class="form-label required">Nom</label><input class="form-control" name="nom" th:value="${selection?.nom}" required></div>
+                        <div class="col-12 form-actions">
+                            <a th:href="@{/admin/directions}" class="btn btn-light">Annuler</a>
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

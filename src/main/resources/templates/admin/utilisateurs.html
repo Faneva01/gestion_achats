@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Utilisateurs', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Administration</li><li class="breadcrumb-item">Utilisateurs</li></ol></nav>
+            <h1>Utilisateurs et rôles</h1>
+        </div>
+    </div>
+    <div class="alert alert-light border small">
+        <i class="bi bi-info-circle"></i> Tout utilisateur appartient à une direction et peut créer des demandes d'achat.
+        Les rôles ajoutent des droits (validation N1 pour le directeur, budget, achat, magasin, DG, administration).
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Nom</th><th>Email</th><th>Direction</th><th>Rôles</th><th>Statut</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${utilisateurs}">
+                            <td th:text="${u.nom}"></td>
+                            <td th:text="${u.email}"></td>
+                            <td th:text="${u.direction.nom}"></td>
+                            <td>
+                                <span th:each="r : ${u.roles}" class="badge bg-secondary me-1" th:text="${r.libelle}"></span>
+                                <span th:if="${u.roles.isEmpty()}" class="text-muted small">Demandes uniquement</span>
+                            </td>
+                            <td><span class="badge badge-status" th:classappend="${u.actif} ? 'st-valide' : 'st-rejete'" th:text="${u.actif} ? 'ACTIF' : 'INACTIF'"></span></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/utilisateurs(id=${u.id})}"><i class="bi bi-pencil"></i></a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header" th:text="${selection == null} ? 'Nouvel utilisateur' : 'Modifier ' + ${selection.nom}"></div>
+                <div class="card-body">
+                    <form th:action="@{/admin/utilisateurs}" method="post" class="row g-3">
+                        <input type="hidden" name="id" th:value="${selection?.id}">
+                        <div class="col-12"><label class="form-label required">Nom</label><input class="form-control" name="nom" th:value="${selection?.nom}" required></div>
+                        <div class="col-12"><label class="form-label required">Email</label><input type="email" class="form-control" name="email" th:value="${selection?.email}" required></div>
+                        <div class="col-12">
+                            <label class="form-label" th:classappend="${selection == null} ? 'required'">Mot de passe</label>
+                            <input type="password" class="form-control" name="motDePasse" th:placeholder="${selection == null} ? '' : 'Laisser vide pour ne pas changer'">
+                        </div>
+                        <div class="col-12"><label class="form-label required">Direction</label>
+                            <select class="form-select" name="directionId">
+                                <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nom}"
+                                        th:selected="${selection != null and selection.direction.id == d.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Rôles</label>
+                            <div class="form-check" th:each="r : ${roles}">
+                                <input class="form-check-input" type="checkbox" name="roles" th:value="${r}" th:id="'role-' + ${r}"
+                                       th:checked="${selection != null and selection.aLeRole(r)}">
+                                <label class="form-check-label" th:for="'role-' + ${r}" th:text="${r.libelle}"></label>
+                            </div>
+                        </div>
+                        <div class="col-12 form-check ms-2">
+                            <input class="form-check-input" type="checkbox" name="actif" value="true" id="actif" th:checked="${selection == null or selection.actif}">
+                            <label class="form-check-label" for="actif">Compte actif</label>
+                        </div>
+                        <div class="col-12 form-actions">
+                            <a th:href="@{/admin/utilisateurs}" class="btn btn-light">Annuler</a>
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

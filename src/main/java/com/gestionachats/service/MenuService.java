@@ -3,7 +3,9 @@ package com.gestionachats.service;
 import com.gestionachats.model.Role;
 import com.gestionachats.model.Utilisateur;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,14 +17,29 @@ public class MenuService {
     public record MenuSection(String titre, List<MenuItem> items) {
     }
 
+    private static final MenuItem UTILISATEURS = new MenuItem("/admin/utilisateurs", "bi-people", "Utilisateurs & rôles");
+    private static final MenuItem DIRECTIONS = new MenuItem("/admin/directions", "bi-diagram-2", "Directions");
+    private static final MenuItem PARAMETRES = new MenuItem("/parametres", "bi-sliders", "Seuils & paramètres");
+    private static final MenuItem FOURNISSEURS = new MenuItem("/fournisseurs", "bi-building", "Fournisseurs");
+    private static final MenuItem PRODUITS = new MenuItem("/produits", "bi-tags", "Produits");
+    private static final MenuItem BUDGETS = new MenuItem("/budgets", "bi-wallet2", "Budgets");
+
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
         List<MenuSection> menu = new ArrayList<>();
         menu.add(new MenuSection(null, List.of(
                 new MenuItem(utilisateur.urlEspace(), "bi-house", "Mon espace"))));
 
+        Set<String> urlsDejaAjoutees = new HashSet<>();
         for (Role role : Role.values()) {
             if (utilisateur.aLeRole(role)) {
-                menu.addAll(sectionsDuRole(role));
+                for (MenuSection section : sectionsDuRole(role)) {
+                    List<MenuItem> nouveaux = section.items().stream()
+                            .filter(item -> urlsDejaAjoutees.add(item.url()))
+                            .toList();
+                    if (!nouveaux.isEmpty()) {
+                        menu.add(new MenuSection(section.titre(), nouveaux));
+                    }
+                }
             }
         }
         return menu;
@@ -30,6 +47,18 @@ public class MenuService {
 
     private List<MenuSection> sectionsDuRole(Role role) {
         return switch (role) {
+            case ADMIN -> List.of(
+                    new MenuSection("Administration", List.of(UTILISATEURS, DIRECTIONS)),
+                    new MenuSection("Paramétrage", List.of(PARAMETRES, FOURNISSEURS, PRODUITS, BUDGETS)));
+            case DIRECTION_GENERALE -> List.of(
+                    new MenuSection("Suivi", List.of(BUDGETS)));
+            case DIRECTION_FINANCIERE -> List.of(
+                    new MenuSection("Budget", List.of(BUDGETS)),
+                    new MenuSection("Paramétrage", List.of(PARAMETRES)));
+            case CHEF_COMPTABLE -> List.of(
+                    new MenuSection("Budget", List.of(BUDGETS)));
+            case RESP_ACHAT -> List.of(
+                    new MenuSection("Référentiels", List.of(FOURNISSEURS, PRODUITS)));
             default -> List.of();
         };
     }

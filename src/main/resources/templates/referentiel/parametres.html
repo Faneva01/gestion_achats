@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Seuils et paramètres', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Paramétrage</li><li class="breadcrumb-item">Seuils</li></ol></nav>
+            <h1>Seuils de validation et paramètres</h1>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Validation budgétaire (Finance)</div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Niveau</th><th>Montant max (Ar)</th><th>Rôle validateur</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${seuilsBudget}" th:with="formId=|seuil-${s.id}|">
+                            <td th:text="${s.niveau}"></td>
+                            <td><input type="number" class="form-control form-control-sm" name="montantMax" th:form="${formId}" th:value="${s.montantMax}" placeholder="illimité"></td>
+                            <td>
+                                <select class="form-select form-select-sm" name="role" th:form="${formId}">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.libelle}" th:selected="${r == s.role}"></option>
+                                </select>
+                            </td>
+                            <td class="actions">
+                                <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-save"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Approbation hiérarchique (cumulative)</div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Niveau</th><th>Montant max (Ar)</th><th>Rôle</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${seuilsApprobation}" th:with="formId=|seuil-${s.id}|">
+                            <td th:text="'N' + ${s.niveau}"></td>
+                            <td><input type="number" class="form-control form-control-sm" name="montantMax" th:form="${formId}" th:value="${s.montantMax}" placeholder="illimité"></td>
+                            <td>
+                                <select class="form-select form-select-sm" name="role" th:form="${formId}">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.libelle}" th:selected="${r == s.role}"></option>
+                                </select>
+                            </td>
+                            <td class="actions">
+                                <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-save"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-body small text-muted">Le niveau N1 est validé par le directeur de la direction demandeuse.</div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Autres paramètres</div>
+                <div class="card-body">
+                    <form th:action="@{/parametres}" method="post" class="row g-3">
+                        <div class="col-md-6" th:each="p : ${parametres}">
+                            <label class="form-label" th:text="${p.libelle}"></label>
+                            <input class="form-control" th:name="${p.cle}" th:value="${p.valeur}">
+                        </div>
+                        <div class="col-12 form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

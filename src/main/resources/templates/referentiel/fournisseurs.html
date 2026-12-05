@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Fournisseurs', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Référentiels</li><li class="breadcrumb-item">Fournisseurs</li></ol></nav>
+            <h1>Fournisseurs</h1>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Code</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>NIF</th><th>Statut</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="f : ${fournisseurs}">
+                            <td th:text="${f.code}"></td>
+                            <td th:text="${f.nom}"></td>
+                            <td th:text="${f.email}"></td>
+                            <td th:text="${f.telephone}"></td>
+                            <td th:text="${f.nif}"></td>
+                            <td><span class="badge badge-status" th:classappend="${f.actif} ? 'st-valide' : 'st-rejete'" th:text="${f.actif} ? 'ACTIF' : 'INACTIF'"></span></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/fournisseurs(id=${f.id})}"><i class="bi bi-pencil"></i></a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header" th:text="${fournisseur.id == null} ? 'Nouveau fournisseur' : 'Modifier ' + ${fournisseur.nom}"></div>
+                <div class="card-body">
+                    <form th:action="@{/fournisseurs}" th:object="${fournisseur}" method="post" class="row g-3">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="col-md-4"><label class="form-label required">Code</label><input class="form-control" th:field="*{code}" required></div>
+                        <div class="col-md-8"><label class="form-label required">Nom</label><input class="form-control" th:field="*{nom}" required></div>
+                        <div class="col-12"><label class="form-label required">Email</label><input type="email" class="form-control" th:field="*{email}" required></div>
+                        <div class="col-md-6"><label class="form-label">Téléphone</label><input class="form-control" th:field="*{telephone}"></div>
+                        <div class="col-md-6"><label class="form-label">NIF / STAT</label><input class="form-control" th:field="*{nif}"></div>
+                        <div class="col-12"><label class="form-label">Adresse</label><input class="form-control" th:field="*{adresse}"></div>
+                        <div class="col-12 form-check ms-2"><input type="checkbox" class="form-check-input" th:field="*{actif}"><label class="form-check-label">Actif</label></div>
+                        <div class="col-12 form-actions">
+                            <a th:href="@{/fournisseurs}" class="btn btn-light">Annuler</a>
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
