@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Réclamation', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item"><a th:href="@{/reclamations}">Réclamations</a></li><li class="breadcrumb-item">Détail</li></ol></nav>
+            <h1 th:text="${reclamation.objet}"></h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-outline-primary" th:href="@{/commandes/{id}(id=${reclamation.ligneCommande.bonCommande.id})}"><i class="bi bi-file-earmark-text"></i> Voir le BC</a>
+            <a id="lienMail" class="btn btn-danger" th:href="${reclamation.lienMailto()}" th:data-ouvrir="${ouvrirMail != null}"><i class="bi bi-envelope"></i> Ouvrir dans la messagerie</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body row">
+            <dl class="col-md-4 mb-0">
+                <dt>Destinataire</dt><dd th:text="${reclamation.destinataire}"></dd>
+                <dt>Produit</dt><dd th:text="${reclamation.ligneCommande.produit.designation}"></dd>
+            </dl>
+            <dl class="col-md-4 mb-0">
+                <dt>Motif</dt><dd th:text="${reclamation.motif} + ' × ' + ${reclamation.quantite}"></dd>
+                <dt>Date</dt><dd th:text="${@fmt.dateHeure(reclamation.date)} + ' — ' + ${reclamation.auteur.nom}"></dd>
+            </dl>
+            <dl class="col-md-4 mb-0">
+                <dt>Commentaire interne</dt><dd th:text="${reclamation.commentaire} ?: '—'"></dd>
+            </dl>
+            <div class="col-12"><hr><pre class="mb-0" style="white-space: pre-wrap; font-family: inherit" th:text="${reclamation.message}"></pre></div>
+        </div>
+    </div>
+    <script>
+        const lien = document.getElementById('lienMail');
+        if (lien.dataset.ouvrir === 'true') {
+            window.location.href = lien.href;
+        }
+    </script>
+</div>
+</body>
+</html>

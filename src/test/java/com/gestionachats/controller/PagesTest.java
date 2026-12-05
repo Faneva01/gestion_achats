@@ -1,6 +1,10 @@
 package com.gestionachats.controller;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gestionachats.Scenario;
@@ -81,5 +85,21 @@ class PagesTest {
         afficher("/receptions", "/receptions/nouvelle/" + commande.getId(), "/receptions/" + reception.getId(),
                 "/stock/quarantaine", "/stock", "/stock/mouvements", "/commandes", "/commandes/" + commande.getId(),
                 "/espace/magasin");
+    }
+
+    @Test
+    @WithUserDetails("jean@societe.mg")
+    void reclamationPrereplieEtEnregistree() throws Exception {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 8, 2, 0);
+        String url = "/reclamations/nouvelle/" + commande.getId() + "/" + commande.getLignes().get(0).getId();
+
+        mockMvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("nous constatons que 2 unit")));
+        mockMvc.perform(post(url).with(csrf()).param("destinataire", "contact@sirama.mg")
+                        .param("objet", "Réclamation").param("motif", "Défectueux").param("quantite", "2")
+                        .param("message", "Bonjour"))
+                .andExpect(status().is3xxRedirection());
+        afficher("/reclamations", "/commandes/" + commande.getId());
     }
 }
