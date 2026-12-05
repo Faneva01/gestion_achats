@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <body>
-<th:block th:fragment="suite"></th:block>
+<th:block th:fragment="suite">
+    <div class="card mb-3" th:if="${!proformas.isEmpty()}">
+        <div class="card-header">Pro-formas fournisseurs</div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Fournisseur</th><th>N°</th><th class="num">Total TTC</th><th class="num">Livraison</th><th class="num">Paiement</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${proformas}" th:classappend="${demande.proformaRetenue != null and demande.proformaRetenue.id == p.id} ? 'match-ok'">
+                    <td th:text="${p.fournisseur.nom}"></td>
+                    <td th:text="${p.numero}"></td>
+                    <td class="num" th:text="${@fmt.montant(p.totalTTC())}"></td>
+                    <td class="num" th:text="${p.delaiLivraison} + ' j'"></td>
+                    <td class="num" th:text="${p.delaiPaiement} + ' j'"></td>
+                    <td><span th:if="${demande.proformaRetenue != null and demande.proformaRetenue.id == p.id}" class="badge bg-success">Retenu</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body small" th:if="${demande.justificationChoix != null and !demande.justificationChoix.isBlank()}">
+            <b>Justification du choix :</b> <span th:text="${demande.justificationChoix}"></span>
+        </div>
+    </div>
+</th:block>
 </body>
 </html>

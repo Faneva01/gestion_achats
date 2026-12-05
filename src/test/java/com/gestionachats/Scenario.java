@@ -1,0 +1,95 @@
+package com.gestionachats;
+
+import com.gestionachats.dto.DemandeForm;
+import com.gestionachats.dto.DemandeForm.LigneForm;
+import com.gestionachats.dto.ProformaForm;
+import com.gestionachats.model.Decision;
+import com.gestionachats.model.DemandeAchat;
+import com.gestionachats.model.Produit;
+import com.gestionachats.model.TypeAchat;
+import com.gestionachats.model.Utilisateur;
+import com.gestionachats.repository.FournisseurRepository;
+import com.gestionachats.repository.ProduitRepository;
+import com.gestionachats.repository.UtilisateurRepository;
+import com.gestionachats.service.ConsultationService;
+import com.gestionachats.service.DemandeService;
+import com.gestionachats.service.TraitementDemandeService;
+import com.gestionachats.service.ValidationBudgetService;
+import java.math.BigDecimal;
+import org.springframework.stereotype.Component;
+
+@Component
+public class Scenario {
+
+    private final DemandeService demandeService;
+    private final ValidationBudgetService validationBudgetService;
+    private final TraitementDemandeService traitementService;
+    private final ConsultationService consultationService;
+    private final UtilisateurRepository utilisateurRepository;
+    private final ProduitRepository produitRepository;
+    private final FournisseurRepository fournisseurRepository;
+
+    public Scenario(DemandeService demandeService, ValidationBudgetService validationBudgetService,
+                    TraitementDemandeService traitementService, ConsultationService consultationService,
+                    UtilisateurRepository utilisateurRepository, ProduitRepository produitRepository,
+                    FournisseurRepository fournisseurRepository) {
+        this.demandeService = demandeService;
+        this.validationBudgetService = validationBudgetService;
+        this.traitementService = traitementService;
+        this.consultationService = consultationService;
+        this.utilisateurRepository = utilisateurRepository;
+        this.produitRepository = produitRepository;
+        this.fournisseurRepository = fournisseurRepository;
+    }
+
+    public Utilisateur utilisateur(String email) {
+        return utilisateurRepository.findByEmail(email).orElseThrow();
+    }
+
+    public Produit produit(String code) {
+        return produitRepository.findAll().stream().filter(p -> p.getCode().equals(code)).findFirst().orElseThrow();
+    }
+
+    public DemandeAchat demandeSoumise(String email, String codeProduit, int quantite, String prix) {
+        DemandeForm form = new DemandeForm();
+        form.setType(produit(codeProduit).getType());
+        form.setJustification("Besoin de test");
+        form.getLignes().add(new LigneForm(produit(codeProduit).getId(), quantite, new BigDecimal(prix)));
+        return demandeService.enregistrer(form, true, utilisateur(email));
+    }
+
+    public DemandeAchat demandeEnConsultation(String codeProduit, int quantite, String prix) {
+        String email = produit(codeProduit).getType() == TypeAchat.MATIERE_PREMIERE ? "jean@societe.mg" : "paul@societe.mg";
+        DemandeAchat demande = demandeSoumise(email, codeProduit, quantite, prix);
+        String validateur = demande.montantEstime().compareTo(new BigDecimal("100000")) <= 0 ? "hery@societe.mg" : "lalao@societe.mg";
+        validationBudgetService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur(validateur));
+        traitementService.lancerAchat(demande.getId());
+        return demande;
+    }
+
+    public void saisirProforma(DemandeAchat demande, String fournisseur, String prix, int livraison, int paiement) {
+        ProformaForm form = consultationService.nouveauFormulaire(demande);
+        form.setFournisseurId(fournisseurRepository.findAll().stream()
+                .filter(f -> f.getNom().equals(fournisseur)).findFirst().orElseThrow().getId());
+        form.setNumero("PF-" + fournisseur);
+        form.setDelaiLivraison(livraison);
+        form.setDelaiPaiement(paiement);
+        form.getPrix().forEach(ligne -> ligne.setPrixUnitaire(new BigDecimal(prix)));
+        consultationService.enregistrer(demande.getId(), form);
+    }
+
+    public DemandeAchat demandeAvecTroisProformas(String codeProduit, int quantite, String prix) {
+        DemandeAchat demande = demandeEnConsultation(codeProduit, quantite, prix);
+        saisirProforma(demande, "SOMACOU", prix, 10, 30);
+        saisirProforma(demande, "SIRAMA", prix, 7, 45);
+        saisirProforma(demande, "DISTRIMAD", new BigDecimal(prix).multiply(new BigDecimal("0.95")).toPlainString(), 21, 15);
+        return demande;
+    }
+
+    public DemandeAchat demandeEnApprobation(String codeProduit, int quantite, String prix) {
+        DemandeAchat demande = demandeAvecTroisProformas(codeProduit, quantite, prix);
+        Long sirama = consultationService.proformas(demande).get(1).getId();
+        consultationService.choisirFournisseur(demande.getId(), sirama, "Livraison rapide");
+        return demande;
+    }
+}

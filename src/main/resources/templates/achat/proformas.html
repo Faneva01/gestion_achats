@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Pro-formas', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item"><a th:href="@{/achat/consultations}">Consultations</a></li><li class="breadcrumb-item">Pro-formas</li></ol></nav>
+            <h1 th:text="'Consultation — ' + ${demande.reference}"></h1>
+        </div>
+        <div class="actions">
+            <a th:href="@{/demandes/{id}(id=${demande.id})}" class="btn btn-light"><i class="bi bi-eye"></i> Voir la demande</a>
+            <a th:if="${proformas.size() >= minimum}" th:href="@{/achat/consultations/{id}/comparaison(id=${demande.id})}" class="btn btn-success">
+                <i class="bi bi-bar-chart-steps"></i> Comparer les offres
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Saisir une facture pro-forma</div>
+                <div class="card-body">
+                    <form th:action="@{/achat/consultations/{id}/proformas(id=${demande.id})}" th:object="${form}" method="post" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label required">Fournisseur</label>
+                            <select class="form-select" th:field="*{fournisseurId}" required>
+                                <option value="">— Choisir —</option>
+                                <option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.nom}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label required">N° pro-forma</label><input class="form-control" th:field="*{numero}" required></div>
+                        <div class="col-md-6"><label class="form-label">Date</label><input type="date" class="form-control" th:field="*{dateProforma}"></div>
+                        <div class="col-md-4"><label class="form-label required">Livraison (j)</label><input type="number" min="0" class="form-control" th:field="*{delaiLivraison}" required></div>
+                        <div class="col-md-4"><label class="form-label required">Paiement (j)</label><input type="number" min="0" class="form-control" th:field="*{delaiPaiement}" required></div>
+                        <div class="col-md-4"><label class="form-label">Qualité (1-5)</label><input type="number" min="1" max="5" class="form-control" th:field="*{qualite}"></div>
+                        <div class="col-12">
+                            <label class="form-label required">Prix unitaires HT</label>
+                            <table class="table table-sm">
+                                <thead><tr><th>Produit</th><th class="num">Qté</th><th class="num">PU HT (Ar)</th></tr></thead>
+                                <tbody>
+                                <tr th:each="p, i : *{prix}">
+                                    <td th:text="${p.produit}"></td>
+                                    <td class="num" th:text="${@fmt.nombre(p.quantite)}"></td>
+                                    <td>
+                                        <input type="hidden" th:field="*{prix[__${i.index}__].ligneDemandeId}">
+                                        <input type="number" min="0" step="0.01" class="form-control form-control-sm text-end" th:field="*{prix[__${i.index}__].prixUnitaire}" required>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-12"><label class="form-label">Conditions / remarques</label><textarea class="form-control" rows="2" th:field="*{conditions}"></textarea></div>
+                        <div class="col-12 form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer la pro-forma</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    Pro-formas reçues
+                    <span class="badge" th:classappend="${proformas.size() >= minimum} ? 'bg-success' : 'bg-warning text-dark'"
+                          th:text="${proformas.size()} + ' / ' + ${minimum} + ' minimum'"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Fournisseur</th><th>N°</th><th class="num">Total HT</th><th class="num">Total TTC</th><th class="num">Livraison</th><th class="num">Paiement</th><th class="num">Qualité</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${proformas}">
+                            <td th:text="${p.fournisseur.nom}"></td>
+                            <td th:text="${p.numero}"></td>
+                            <td class="num" th:text="${@fmt.montant(p.totalHT())}"></td>
+                            <td class="num" th:text="${@fmt.montant(p.totalTTC())}"></td>
+                            <td class="num" th:text="${p.delaiLivraison} + ' j'"></td>
+                            <td class="num" th:text="${p.delaiPaiement} + ' j'"></td>
+                            <td class="num" th:text="${p.qualite} + '/5'"></td>
+                            <td class="actions">
+                                <form th:action="@{/achat/consultations/{id}/proformas/{pid}/supprimer(id=${demande.id},pid=${p.id})}" method="post">
+                                    <button class="btn btn-sm btn-link text-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${proformas.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">Aucune pro-forma saisie.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
