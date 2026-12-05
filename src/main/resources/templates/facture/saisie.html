@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Saisie facture', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Facturation</li><li class="breadcrumb-item"><a th:href="@{/factures}">Factures</a></li><li class="breadcrumb-item">Saisie</li></ol></nav>
+            <h1 th:text="'Facture fournisseur — ' + ${commande.numero}"></h1>
+        </div>
+    </div>
+
+    <div class="alert alert-warning small">
+        <i class="bi bi-shield-lock"></i> Une facture n'est acceptée que si le BC a au moins un bon de réception.
+        Anti-doublon : (fournisseur + n° facture) unique. Le rapprochement BC ↔ BR ↔ facture est fait à l'enregistrement.
+    </div>
+
+    <form th:action="@{/factures/nouvelle/{id}(id=${commande.id})}" th:object="${form}" method="post">
+        <div class="card mb-3">
+            <div class="card-header">En-tête</div>
+            <div class="card-body row g-3">
+                <div class="col-md-3"><label class="form-label">Fournisseur</label><input class="form-control" th:value="${commande.fournisseur.nom}" readonly></div>
+                <div class="col-md-3"><label class="form-label required">N° facture fournisseur</label><input class="form-control" th:field="*{numero}" required></div>
+                <div class="col-md-3"><label class="form-label required">Date facture</label><input type="date" class="form-control" th:field="*{dateFacture}" required></div>
+                <div class="col-md-3"><label class="form-label">Échéance de paiement</label><input type="date" class="form-control" th:field="*{dateEcheance}"></div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Lignes facturées</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Produit</th><th class="num">Accepté non facturé</th><th class="num">Qté facturée</th><th class="num">PU HT facturé</th><th class="num">TVA %</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l, i : *{lignes}">
+                        <td>
+                            <span th:text="${l.produit}"></span>
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].ligneCommandeId}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].produit}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].quantiteAFacturer}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].tauxTva}">
+                        </td>
+                        <td class="num" th:text="${@fmt.nombre(l.quantiteAFacturer)}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantite}"></td>
+                        <td><input type="number" min="0" step="0.01" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].prixUnitaire}"></td>
+                        <td class="num" th:text="${l.tauxTva}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/factures}" class="btn btn-light">Annuler</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-intersect"></i> Enregistrer et rapprocher</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

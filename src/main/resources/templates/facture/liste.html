@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Factures', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Facturation</li><li class="breadcrumb-item">Factures</li></ol></nav>
+            <h1>Factures fournisseurs</h1>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${utilisateur.aUnDesRoles('RESP_ACHAT') and !commandesAFacturer.isEmpty()}">
+        <div class="card-header">BC réceptionnés en attente de facture <span class="badge bg-primary" th:text="${commandesAFacturer.size()}"></span></div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>N° BC</th><th>Fournisseur</th><th class="num">Total TTC</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${commandesAFacturer}">
+                    <td><a th:href="@{/commandes/{id}(id=${c.id})}" th:text="${c.numero}"></a></td>
+                    <td th:text="${c.fournisseur.nom}"></td>
+                    <td class="num" th:text="${@fmt.montant(c.totalTTC())}"></td>
+                    <td><span th:replace="~{fragments/composants :: statut(${c.statut})}"></span></td>
+                    <td class="actions"><a class="btn btn-sm btn-primary" th:href="@{/factures/nouvelle/{id}(id=${c.id})}"><i class="bi bi-plus"></i> Saisir la facture</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Facture</th><th>Fournisseur</th><th>BC</th><th>Date</th><th class="num">Total TTC</th><th class="num">À payer</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${factures}">
+                    <td th:text="${f.numero}"></td>
+                    <td th:text="${f.fournisseur.nom}"></td>
+                    <td th:text="${f.bonCommande.numero}"></td>
+                    <td th:text="${@fmt.date(f.dateFacture)}"></td>
+                    <td class="num" th:text="${@fmt.montant(f.totalTTC())}"></td>
+                    <td class="num" th:text="${f.montantAPayer != null} ? ${@fmt.montant(f.montantAPayer)} : '—'"></td>
+                    <td th:text="${@fmt.date(f.dateEcheance)}"></td>
+                    <td><span th:replace="~{fragments/composants :: statut(${f.statut})}"></span></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/factures/{id}(id=${f.id})}"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                <tr th:if="${factures.isEmpty()}"><td colspan="9" class="text-center text-muted py-4">Aucune facture.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

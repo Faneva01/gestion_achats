@@ -8,6 +8,9 @@ import com.gestionachats.dto.DemandeForm.LigneForm;
 import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.Scenario;
 import com.gestionachats.model.BonCommande;
+import com.gestionachats.model.DecisionFacture;
+import com.gestionachats.model.Facture;
+import com.gestionachats.model.StatutFacture;
 import com.gestionachats.model.Quarantaine;
 import com.gestionachats.model.Reception;
 import com.gestionachats.model.StatutCommande;
@@ -60,6 +63,9 @@ class ProcessusAchatTest {
 
     @Autowired
     private ReceptionService receptionService;
+
+    @Autowired
+    private FactureService factureService;
 
     @Autowired
     private StockService stockService;
@@ -253,5 +259,40 @@ class ProcessusAchatTest {
         assertThat(commande.getLignes().get(0).resteALivrer()).isEqualTo(3);
         assertThat(commande.getStatut()).isEqualTo(StatutCommande.RECEPTION_PARTIELLE);
         assertThat(commande.getDemande().getStatut()).isEqualTo(StatutDemande.COMMANDEE);
+    }
+
+    @Test
+    void uneFactureSansReceptionEstRefusee() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        assertThatThrownBy(() -> scenario.facturer(commande, "FA-1", 10, "15000"))
+                .isInstanceOf(RegleMetierException.class);
+    }
+
+    @Test
+    void uneFactureConformeEstAPayerEtLesDoublonsSontRefuses() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 10, 0, 0);
+
+        Facture facture = scenario.facturer(commande, "FA-1", 10, "15200");
+        assertThat(facture.getStatut()).isEqualTo(StatutFacture.A_PAYER);
+        assertThat(facture.getMontantAPayer()).isEqualByComparingTo(facture.totalTTC());
+        assertThatThrownBy(() -> scenario.facturer(commande, "fa-1", 1, "15000"))
+                .isInstanceOf(RegleMetierException.class);
+    }
+
+    @Test
+    void unEcartBloqueLaFactureEtLaFinancePaieLesQuantitesAcceptees() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 8, 2, 0);
+
+        Facture facture = scenario.facturer(commande, "FA-1", 10, "15000");
+        assertThat(facture.getStatut()).isEqualTo(StatutFacture.BLOQUEE);
+
+        assertThatThrownBy(() -> factureService.decider(facture.getId(), DecisionFacture.REJETER, "", utilisateur("hery@societe.mg")))
+                .isInstanceOf(RegleMetierException.class);
+        factureService.decider(facture.getId(), DecisionFacture.PAYER_ACCEPTE, null, utilisateur("hery@societe.mg"));
+
+        assertThat(facture.getStatut()).isEqualTo(StatutFacture.A_PAYER);
+        assertThat(facture.getMontantAPayer()).isEqualByComparingTo("144000");
     }
 }

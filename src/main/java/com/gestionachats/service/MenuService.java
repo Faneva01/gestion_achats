@@ -33,6 +33,7 @@ public class MenuService {
     private static final MenuItem RECEPTIONS = new MenuItem("/receptions", "bi-truck", "Réceptions");
     private static final MenuItem QUARANTAINE = new MenuItem("/stock/quarantaine", "bi-shield-exclamation", "Quarantaine");
     private static final MenuItem RECLAMATIONS = new MenuItem("/reclamations", "bi-megaphone", "Réclamations");
+    private static final MenuItem FACTURES = new MenuItem("/factures", "bi-receipt-cutoff", "Factures");
     private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
@@ -67,17 +68,20 @@ public class MenuService {
                     new MenuSection("Traçabilité", List.of(AUDIT)));
             case DIRECTION_GENERALE -> List.of(
                     new MenuSection("Décisions", List.of(APPROBATIONS)),
-                    new MenuSection("Suivi", List.of(COMMANDES, BUDGETS)),
+                    new MenuSection("Suivi", List.of(COMMANDES, FACTURES, BUDGETS)),
                     new MenuSection("Contrôle", List.of(AUDIT)));
             case DIRECTION_FINANCIERE -> List.of(
                     new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)),
                     new MenuSection("Approbation", List.of(APPROBATIONS)),
+                    new MenuSection("Facturation", List.of(FACTURES)),
                     new MenuSection("Paramétrage", List.of(PARAMETRES)));
             case CHEF_COMPTABLE -> List.of(
-                    new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)));
+                    new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)),
+                    new MenuSection("Facturation", List.of(FACTURES)));
             case RESP_ACHAT -> List.of(
                     new MenuSection("Traitement des DA", List.of(TRAITEMENT_DA, CONSULTATIONS)),
                     new MenuSection("Commandes", List.of(COMMANDES, RECEPTIONS, RECLAMATIONS)),
+                    new MenuSection("Facturation", List.of(FACTURES)),
                     new MenuSection("Stock", List.of(STOCK, MOUVEMENTS, QUARANTAINE)),
                     new MenuSection("Référentiels", List.of(FOURNISSEURS, PRODUITS)));
             case MAGASINIER -> List.of(

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.gestionachats.Scenario;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.DemandeAchat;
+import com.gestionachats.model.Facture;
 import com.gestionachats.model.Reception;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,5 +102,22 @@ class PagesTest {
                         .param("message", "Bonjour"))
                 .andExpect(status().is3xxRedirection());
         afficher("/reclamations", "/commandes/" + commande.getId());
+    }
+
+    @Test
+    @WithUserDetails("hery@societe.mg")
+    void pagesDeFacturation() throws Exception {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 8, 2, 0);
+        Facture bloquee = scenario.facturer(commande, "FA-1", 10, "15000");
+        afficher("/factures", "/factures/" + bloquee.getId());
+    }
+
+    @Test
+    @WithUserDetails("jean@societe.mg")
+    void saisieDeFacture() throws Exception {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 10, 0, 0);
+        afficher("/factures", "/factures/nouvelle/" + commande.getId());
     }
 }

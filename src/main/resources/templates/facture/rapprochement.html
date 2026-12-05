@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${facture.numero}, ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Facturation</li><li class="breadcrumb-item"><a th:href="@{/factures}">Factures</a></li><li class="breadcrumb-item">Rapprochement</li></ol></nav>
+            <h1 th:text="'Rapprochement à trois pièces — ' + ${facture.numero}"></h1>
+        </div>
+        <div class="actions">
+            <span th:replace="~{fragments/composants :: statut(${facture.statut})}"></span>
+        </div>
+    </div>
+
+    <div class="alert alert-danger d-flex align-items-center gap-2" th:if="${facture.statut.name() == 'BLOQUEE'}">
+        <i class="bi bi-x-octagon fs-4"></i>
+        <div><b>Facture bloquée</b> — écart hors tolérance.
+            Montant payable proposé : <b th:text="${@fmt.montant(facture.montantPayableAccepte())} + ' Ar TTC'"></b>
+            au lieu de <span th:text="${@fmt.montant(facture.totalTTC())} + ' Ar'"></span>.</div>
+    </div>
+    <div class="alert alert-success" th:if="${facture.montantAPayer != null}">
+        <i class="bi bi-check-circle"></i> Montant à payer : <b th:text="${@fmt.montant(facture.montantAPayer)} + ' Ar TTC'"></b>
+        <span th:if="${facture.decision != null}" th:text="' — ' + ${facture.decision.libelle}"></span>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">
+            <span>Contrôle BC ↔ BR (accepté) ↔ Facture</span>
+            <span class="small text-muted" th:text="${facture.fournisseur.nom} + ' · ' + ${facture.bonCommande.numero} + ' · ' + ${@fmt.date(facture.dateFacture)}"></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead><tr><th>Produit</th><th class="num">Qté BC</th><th class="num">Acceptée non facturée</th><th class="num">Qté facturée</th><th class="num">PU BC</th><th class="num">PU facture</th><th>Résultat</th><th class="num">Qté payable</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${facture.lignes}" th:class="${l.conforme} ? 'match-ok' : 'match-ko'">
+                    <td th:text="${l.ligneCommande.produit.designation}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.ligneCommande.quantite)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteAFacturer)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantite)}"></td>
+                    <td class="num" th:text="${@fmt.montant(l.ligneCommande.prixUnitaire)}"></td>
+                    <td class="num" th:text="${@fmt.montant(l.prixUnitaire)}"></td>
+                    <td><i class="bi" th:classappend="${l.conforme} ? 'bi-check-circle text-success' : 'bi-x-circle text-danger'"></i> <span th:text="${l.ecart}"></span></td>
+                    <td class="num fw-bold" th:text="${@fmt.nombre(l.quantitePayable())}"></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr><th colspan="7" class="text-end">Total facture TTC</th><th class="num" th:text="${@fmt.montant(facture.totalTTC())}"></th></tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="card-footer small text-muted" th:text="'Tolérance prix : ± ' + ${tolerance} + ' %. Quantité facturée ≤ quantité acceptée. Hors seuil ⇒ facture bloquée.'"></div>
+    </div>
+
+    <div class="card" th:if="${facture.statut.name() == 'BLOQUEE' and utilisateur.aUnDesRoles('DIRECTION_FINANCIERE', 'CHEF_COMPTABLE')}">
+        <div class="card-header">Décision (Finance)</div>
+        <form class="card-body row g-3 align-items-end" th:action="@{/factures/{id}/decision(id=${facture.id})}" method="post">
+            <div class="col-md-4"><label class="form-label">Action</label>
+                <select class="form-select" name="decision">
+                    <option th:each="d : ${decisions}" th:value="${d}" th:text="${d.libelle}"></option>
+                </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Motif (obligatoire pour exception ou rejet)</label><input class="form-control" name="motif"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Valider</button></div>
+        </form>
+    </div>
+    <div class="card" th:if="${facture.motifDecision != null}">
+        <div class="card-body small"><b>Motif de la décision :</b> <span th:text="${facture.motifDecision}"></span></div>
+    </div>
+</div>
+</body>
+</html>
