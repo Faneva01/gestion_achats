@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon espace')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<div class="ga-main">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+    <main class="ga-content">
+        <div th:replace="~{fragments/layout :: messages}"></div>
+        <div class="page-header">
+            <div>
+                <nav><ol class="breadcrumb"><li class="breadcrumb-item">Accueil</li></ol></nav>
+                <h1>Mon espace — Direction Générale</h1>
+            </div>
+        </div>
+        <div th:replace="~{fragments/composants :: bienvenue('Approbations finales, suivi global des achats et contrôle.')}"></div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
