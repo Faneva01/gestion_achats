@@ -14,7 +14,10 @@ import com.gestionachats.repository.UtilisateurRepository;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.dto.ReceptionForm;
 import com.gestionachats.model.Reception;
+import com.gestionachats.dto.FactureForm;
+import com.gestionachats.model.Facture;
 import com.gestionachats.service.ApprobationService;
+import com.gestionachats.service.FactureService;
 import com.gestionachats.service.ReceptionService;
 import com.gestionachats.service.CommandeService;
 import com.gestionachats.service.ConsultationService;
@@ -35,6 +38,7 @@ public class Scenario {
     private final ApprobationService approbationService;
     private final CommandeService commandeService;
     private final ReceptionService receptionService;
+    private final FactureService factureService;
     private final UtilisateurRepository utilisateurRepository;
     private final ProduitRepository produitRepository;
     private final FournisseurRepository fournisseurRepository;
@@ -42,7 +46,7 @@ public class Scenario {
     public Scenario(DemandeService demandeService, ValidationBudgetService validationBudgetService,
                     TraitementDemandeService traitementService, ConsultationService consultationService,
                     ApprobationService approbationService, CommandeService commandeService,
-                    ReceptionService receptionService,
+                    ReceptionService receptionService, FactureService factureService,
                     UtilisateurRepository utilisateurRepository, ProduitRepository produitRepository,
                     FournisseurRepository fournisseurRepository) {
         this.demandeService = demandeService;
@@ -52,6 +56,7 @@ public class Scenario {
         this.approbationService = approbationService;
         this.commandeService = commandeService;
         this.receptionService = receptionService;
+        this.factureService = factureService;
         this.utilisateurRepository = utilisateurRepository;
         this.produitRepository = produitRepository;
         this.fournisseurRepository = fournisseurRepository;
@@ -133,5 +138,13 @@ public class Scenario {
             ligne.setEcheanceQuarantaine(LocalDate.now().plusDays(30));
         }
         return receptionService.receptionner(commande.getId(), form, utilisateur("tiana@societe.mg"));
+    }
+
+    public Facture facturer(BonCommande commande, String numero, int quantite, String prix) {
+        FactureForm form = factureService.nouveauFormulaire(commande);
+        form.setNumero(numero);
+        form.getLignes().get(0).setQuantite(quantite);
+        form.getLignes().get(0).setPrixUnitaire(new BigDecimal(prix));
+        return factureService.enregistrer(commande.getId(), form);
     }
 }

@@ -41,6 +41,8 @@ public class LigneCommande {
 
     private int quantiteQuarantaine;
 
+    private int quantiteFacturee;
+
     protected LigneCommande() {
     }
 
@@ -62,6 +64,14 @@ public class LigneCommande {
         quantiteAcceptee += acceptee;
         quantiteRefusee += refusee;
         quantiteQuarantaine += quarantaine;
+    }
+
+    public int quantiteAFacturer() {
+        return quantiteAcceptee - quantiteFacturee;
+    }
+
+    public void facturer(int quantite) {
+        quantiteFacturee += quantite;
     }
 
     public void libererQuarantaine(int quantite) {
@@ -128,5 +138,9 @@ public class LigneCommande {
 
     public int getQuantiteQuarantaine() {
         return quantiteQuarantaine;
+    }
+
+    public int getQuantiteFacturee() {
+        return quantiteFacturee;
     }
 }
