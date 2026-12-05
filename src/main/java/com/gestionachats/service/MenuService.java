@@ -23,6 +23,7 @@ public class MenuService {
     private static final MenuItem FOURNISSEURS = new MenuItem("/fournisseurs", "bi-building", "Fournisseurs");
     private static final MenuItem PRODUITS = new MenuItem("/produits", "bi-tags", "Produits");
     private static final MenuItem BUDGETS = new MenuItem("/budgets", "bi-wallet2", "Budgets");
+    private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
         List<MenuSection> menu = new ArrayList<>();
@@ -49,9 +50,11 @@ public class MenuService {
         return switch (role) {
             case ADMIN -> List.of(
                     new MenuSection("Administration", List.of(UTILISATEURS, DIRECTIONS)),
-                    new MenuSection("Paramétrage", List.of(PARAMETRES, FOURNISSEURS, PRODUITS, BUDGETS)));
+                    new MenuSection("Paramétrage", List.of(PARAMETRES, FOURNISSEURS, PRODUITS, BUDGETS)),
+                    new MenuSection("Traçabilité", List.of(AUDIT)));
             case DIRECTION_GENERALE -> List.of(
-                    new MenuSection("Suivi", List.of(BUDGETS)));
+                    new MenuSection("Suivi", List.of(BUDGETS)),
+                    new MenuSection("Contrôle", List.of(AUDIT)));
             case DIRECTION_FINANCIERE -> List.of(
                     new MenuSection("Budget", List.of(BUDGETS)),
                     new MenuSection("Paramétrage", List.of(PARAMETRES)));

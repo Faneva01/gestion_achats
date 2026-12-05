@@ -16,10 +16,13 @@ public class BudgetService {
 
     private final BudgetRepository budgetRepository;
     private final DirectionRepository directionRepository;
+    private final AuditService auditService;
 
-    public BudgetService(BudgetRepository budgetRepository, DirectionRepository directionRepository) {
+    public BudgetService(BudgetRepository budgetRepository, DirectionRepository directionRepository,
+                         AuditService auditService) {
         this.budgetRepository = budgetRepository;
         this.directionRepository = directionRepository;
+        this.auditService = auditService;
     }
 
     public List<Budget> tous() {
@@ -39,8 +42,11 @@ public class BudgetService {
                 .orElseThrow(() -> new RegleMetierException("Direction introuvable"));
         Budget budget = budgetRepository.findByDirectionAndAnnee(direction, annee)
                 .orElseGet(() -> new Budget(direction, annee, BigDecimal.ZERO));
+        BigDecimal ancienMontant = budget.getMontantAlloue();
         budget.setMontantAlloue(montantAlloue);
         budgetRepository.save(budget);
+        auditService.enregistrer("MODIFICATION_BUDGET", "Budget " + direction.getCode() + " " + annee,
+                ancienMontant, montantAlloue, null);
     }
 
     @Transactional

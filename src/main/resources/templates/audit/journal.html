@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Journal d’audit', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Traçabilité</li><li class="breadcrumb-item">Journal</li></ol></nav>
+            <h1>Journal d'audit</h1>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form th:action="@{/audit}" method="get" class="filter-bar">
+                <input class="form-control" name="document" th:value="${document}" placeholder="Document (DA-2026-0001, BC-…)">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i> Filtrer</button>
+            </form>
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Document</th><th>Ancien état</th><th>Nouvel état</th><th>Motif</th></tr></thead>
+                <tbody>
+                <tr th:each="j : ${journal}">
+                    <td th:text="${@fmt.dateHeure(j.date)}"></td>
+                    <td th:text="${j.utilisateur}"></td>
+                    <td th:text="${j.action}"></td>
+                    <td th:text="${j.document}"></td>
+                    <td th:text="${j.ancienEtat} ?: '—'"></td>
+                    <td th:text="${j.nouvelEtat} ?: '—'"></td>
+                    <td class="wrap" th:text="${j.motif} ?: '—'"></td>
+                </tr>
+                <tr th:if="${journal.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucune action enregistrée.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

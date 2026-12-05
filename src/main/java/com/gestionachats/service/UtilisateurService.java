@@ -19,13 +19,16 @@ public class UtilisateurService {
     private final UtilisateurRepository utilisateurRepository;
     private final DirectionRepository directionRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     public UtilisateurService(UtilisateurRepository utilisateurRepository,
                               DirectionRepository directionRepository,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder,
+                              AuditService auditService) {
         this.utilisateurRepository = utilisateurRepository;
         this.directionRepository = directionRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditService = auditService;
     }
 
     public List<Utilisateur> tous() {
@@ -65,5 +68,7 @@ public class UtilisateurService {
         utilisateur.setRoles(nouveauxRoles);
         utilisateur.setActif(actif);
         utilisateurRepository.save(utilisateur);
+        auditService.enregistrer(id == null ? "CREATION_UTILISATEUR" : "MODIFICATION_UTILISATEUR",
+                utilisateur.getEmail(), null, nouveauxRoles, null);
     }
 }
