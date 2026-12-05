@@ -99,9 +99,9 @@
             <tr><td>Qualité</td><td class="num">${o.qualite}/5</td></tr>
           </table>
           <div class="small fw-semibold text-success">Avantages</div>
-          <ul class="pros small">${pros.map(p => `<li>${p}</li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
+          <ul class="pros small">${pros.map(p => `<li><i class="bi bi-check-circle-fill"></i><span>${p}</span></li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
           <div class="small fw-semibold text-danger">Inconvénients</div>
-          <ul class="cons small mb-0">${cons.map(p => `<li>${p}</li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
+          <ul class="cons small mb-0">${cons.map(p => `<li><i class="bi bi-x-circle-fill"></i><span>${p}</span></li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
         </div></div></div>`;
     }).join("");
     document.getElementById("offres").innerHTML = html;

@@ -47,12 +47,12 @@
                     </table>
                     <div class="small fw-semibold text-success">Avantages</div>
                     <ul class="pros small">
-                        <li th:each="a : ${o.avantages()}" th:text="${a}"></li>
+                        <li th:each="a : ${o.avantages()}"><i class="bi bi-check-circle-fill"></i><span th:text="${a}"></span></li>
                         <li th:if="${o.avantages().isEmpty()}" class="text-muted">—</li>
                     </ul>
                     <div class="small fw-semibold text-danger">Inconvénients</div>
                     <ul class="cons small mb-0">
-                        <li th:each="i : ${o.inconvenients()}" th:text="${i}"></li>
+                        <li th:each="i : ${o.inconvenients()}"><i class="bi bi-x-circle-fill"></i><span th:text="${i}"></span></li>
                         <li th:if="${o.inconvenients().isEmpty()}" class="text-muted">—</li>
                     </ul>
                 </div>

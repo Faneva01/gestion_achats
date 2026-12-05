@@ -32,8 +32,8 @@
                     <td class="num" th:text="${@fmt.montant(d.proformaRetenue.totalTTC())}"></td>
                     <td>
                         <span th:each="n : ${#numbers.sequence(1, d.niveauRequis)}" class="badge me-1"
-                              th:classappend="${n <= d.niveauValide} ? 'bg-success' : 'bg-warning text-dark'"
-                              th:text="'N' + ${n} + (${n <= d.niveauValide} ? ' ✔' : ' …')"></span>
+                              th:classappend="${n <= d.niveauValide} ? 'bg-success' : 'bg-warning text-dark'">
+                            <span th:text="'N' + ${n}"></span> <i class="bi" th:classappend="${n <= d.niveauValide} ? 'bi-check-lg' : 'bi-hourglass-split'"></i></span>
                     </td>
                     <td class="actions">
                         <form th:action="@{/approbations/{id}(id=${d.id})}" method="post" class="d-flex gap-2 align-items-center">

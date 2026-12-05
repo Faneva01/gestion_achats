@@ -26,7 +26,7 @@
                     <span class="step"
                           th:classappend="${demande.statut == e} ? 'current' : (${demande.statut.ordre > e.ordre} ? 'done')"
                           th:text="${e.libelle}"></span>
-                    <span class="arrow" th:unless="${i.last}">→</span>
+                    <i class="bi bi-chevron-right arrow" th:unless="${i.last}"></i>
                 </th:block>
             </div>
             <div th:if="${demande.statut.name() == 'REJETEE' or demande.statut.name() == 'DISPATCHEE'}">
@@ -98,7 +98,7 @@
                         <li th:each="h : ${historique}">
                             <div class="time" th:text="${@fmt.dateHeure(h.date)} + ' — ' + ${h.utilisateur}"></div>
                             <span th:text="${h.action}"></span>
-                            <span class="text-muted small" th:if="${h.nouvelEtat != null}" th:text="'→ ' + ${h.nouvelEtat}"></span>
+                            <span class="text-muted small" th:if="${h.nouvelEtat != null}"><i class="bi bi-arrow-right"></i> <span th:text="${h.nouvelEtat}"></span></span>
                             <div class="small text-muted" th:if="${h.motif != null}" th:text="${h.motif}"></div>
                         </li>
                     </ul>
