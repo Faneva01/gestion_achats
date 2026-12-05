@@ -78,6 +78,7 @@ public class ReceptionService {
         String numero = Numerotation.reference("BR", receptionRepository.count() + 1);
         Reception reception = new Reception(numero, commande, form.getNumeroBL().trim(), receptionnaire);
         reception.setDateLivraison(form.getDateLivraison());
+        receptionRepository.save(reception);
 
         for (LigneForm saisie : form.getLignes()) {
             if (saisie.getQuantiteRecue() > 0) {
@@ -85,7 +86,6 @@ public class ReceptionService {
             }
         }
         genererDocuments(commande, reception);
-        receptionRepository.save(reception);
         auditService.enregistrer("RECEPTION", numero, null, "BL " + reception.getNumeroBL(), commande.getNumero());
         mettreAJourStatuts(commande);
         return reception;

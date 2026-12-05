@@ -50,11 +50,13 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-body small" th:with="receptions=${@receptionService.receptionsDe(commande)}" th:if="${!receptions.isEmpty()}">
-            <b>Réceptions :</b>
-            <a th:each="r : ${receptions}" class="me-2" th:href="@{/receptions/{id}(id=${r.id})}"
-               th:text="${r.numero} + ' (BL ' + ${r.numeroBL} + ')'"></a>
-        </div>
+        <th:block th:with="receptions=${@receptionService.receptionsDe(commande)}">
+            <div class="card-body small" th:if="${!receptions.isEmpty()}">
+                <b>Réceptions :</b>
+                <a th:each="r : ${receptions}" class="me-2" th:href="@{/receptions/{id}(id=${r.id})}"
+                   th:text="${r.numero} + ' (BL ' + ${r.numeroBL} + ')'"></a>
+            </div>
+        </th:block>
     </div>
 
     <div class="card mb-3">

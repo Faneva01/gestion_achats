@@ -41,9 +41,6 @@ class ProcessusAchatTest {
     private TraitementDemandeService traitementService;
 
     @Autowired
-    private StockService stockService;
-
-    @Autowired
     private ConsultationService consultationService;
 
     @Autowired
