@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${commande.numero}, ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item"><a th:href="@{/commandes}">Bons de commande</a></li><li class="breadcrumb-item">Détail</li></ol></nav>
+            <h1 th:text="${commande.numero} + ' — ' + ${commande.fournisseur.nom}"></h1>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body row">
+            <dl class="col-md-4 mb-0">
+                <dt>DA d'origine</dt><dd><a th:href="@{/demandes/{id}(id=${commande.demande.id})}" th:text="${commande.demande.reference}"></a> — <span th:text="${commande.demande.direction.nom}"></span></dd>
+                <dt>Fournisseur</dt><dd th:text="${commande.fournisseur.nom} + (${commande.fournisseur.email != null} ? ' — ' + ${commande.fournisseur.email} : '')"></dd>
+            </dl>
+            <dl class="col-md-4 mb-0">
+                <dt>Date du BC</dt><dd th:text="${@fmt.date(commande.dateCommande)}"></dd>
+                <dt>Livraison prévue</dt><dd th:text="${@fmt.date(commande.dateLivraisonPrevue)} + ' — ' + ${commande.adresseLivraison}"></dd>
+            </dl>
+            <dl class="col-md-4 mb-0">
+                <dt>Statut</dt><dd><span th:replace="~{fragments/composants :: statut(${commande.statut})}"></span></dd>
+                <dt>Paiement</dt><dd th:text="${commande.delaiPaiement} + ' jours'"></dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Lignes de commande</div>
+        <div class="table-responsive">
+            <table th:replace="~{commande/lignes :: totaux(${commande})}"></table>
+        </div>
+        <div class="card-body small" th:if="${commande.conditions != null and !commande.conditions.isBlank()}">
+            <b>Conditions :</b> <span th:text="${commande.conditions}"></span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

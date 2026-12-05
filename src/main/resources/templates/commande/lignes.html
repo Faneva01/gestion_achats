@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<table th:fragment="totaux(commande)" class="table">
+    <thead><tr><th>Ligne DA</th><th>Produit</th><th class="num">Qté</th><th class="num">Prix convenu HT</th><th class="num">TVA %</th><th class="num">Montant HT</th></tr></thead>
+    <tbody>
+    <tr th:each="l, i : ${commande.lignes}">
+        <td th:text="${commande.demande.reference} + '/' + ${i.count}"></td>
+        <td th:text="${l.produit.designation}"></td>
+        <td class="num" th:text="${@fmt.nombre(l.quantite)}"></td>
+        <td class="num" th:text="${@fmt.montant(l.prixUnitaire)}"></td>
+        <td class="num" th:text="${l.tauxTva}"></td>
+        <td class="num" th:text="${@fmt.montant(l.montantHT())}"></td>
+    </tr>
+    </tbody>
+    <tfoot>
+    <tr><th colspan="5" class="text-end">Total HT</th><th class="num" th:text="${@fmt.montant(commande.totalHT())}"></th></tr>
+    <tr><th colspan="5" class="text-end">TVA</th><th class="num" th:text="${@fmt.montant(commande.totalTVA())}"></th></tr>
+    <tr><th colspan="5" class="text-end">Total TTC</th><th class="num" th:text="${@fmt.montant(commande.totalTTC())} + ' Ar'"></th></tr>
+    </tfoot>
+</table>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Nouveau bon de commande', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item"><a th:href="@{/commandes}">Bons de commande</a></li><li class="breadcrumb-item">Nouveau</li></ol></nav>
+            <h1>Création du bon de commande</h1>
+        </div>
+    </div>
+
+    <div class="alert alert-warning small">
+        <i class="bi bi-exclamation-circle"></i> Le BC <b>engage le budget</b> de la direction mais <b>ne crée aucun stock</b> :
+        le stock ne change qu'à la réception validée.
+    </div>
+
+    <form th:action="@{/commandes/nouvelle/{id}(id=${commande.demande.id})}" method="post">
+        <div class="card mb-3">
+            <div class="card-header">En-tête</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4"><label class="form-label">DA approuvée</label><input class="form-control" th:value="${commande.demande.reference} + ' — ' + ${commande.demande.direction.nom}" readonly></div>
+                <div class="col-md-4"><label class="form-label">Fournisseur (issu du choix)</label><input class="form-control" th:value="${commande.fournisseur.nom}" readonly></div>
+                <div class="col-md-4"><label class="form-label">Pro-forma de référence</label><input class="form-control" th:value="${commande.proforma.numero}" readonly></div>
+                <div class="col-md-4"><label class="form-label required">Livraison prévue</label><input type="date" class="form-control" name="dateLivraisonPrevue" th:value="${dateParDefaut}" required></div>
+                <div class="col-md-4"><label class="form-label">Délai de paiement (j)</label><input class="form-control" th:value="${commande.delaiPaiement}" readonly></div>
+                <div class="col-md-4"><label class="form-label">Adresse de livraison</label><input class="form-control" name="adresseLivraison" value="Magasin central"></div>
+                <div class="col-12"><label class="form-label">Conditions particulières</label><textarea class="form-control" name="conditions" rows="2" th:text="${commande.proforma.conditions}"></textarea></div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Lignes (reprises de la DA et de la pro-forma)</div>
+            <div class="table-responsive">
+                <table th:replace="~{commande/lignes :: totaux(${commande})}"></table>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/commandes}" class="btn btn-light">Annuler</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-file-earmark-check"></i> Créer le BC</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

@@ -7,6 +7,7 @@ import com.gestionachats.dto.DemandeForm;
 import com.gestionachats.dto.DemandeForm.LigneForm;
 import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.Scenario;
+import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.CritereComparaison;
 import com.gestionachats.model.Decision;
 import com.gestionachats.model.DemandeAchat;
@@ -17,6 +18,7 @@ import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.repository.UtilisateurRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,6 +51,13 @@ class ProcessusAchatTest {
 
     @Autowired
     private ApprobationService approbationService;
+
+    @Autowired
+    private CommandeService commandeService;
+
+    @Autowired
+    private BudgetService budgetService;
+
 
     @Autowired
     private UtilisateurRepository utilisateurRepository;
@@ -177,5 +186,21 @@ class ProcessusAchatTest {
 
         approbationService.deciderDirectementDG(demande.getId(), Decision.APPROUVEE, "Urgent production", utilisateur("mamy@societe.mg"));
         assertThat(demande.getStatut()).isEqualTo(StatutDemande.APPROUVEE);
+    }
+
+    @Test
+    void leBonDeCommandeEngageLeBudgetEtPasseLaDemandeEnCommandee() {
+        DemandeAchat demande = scenario.demandeApprouvee("P-005", 2, "900000");
+        BigDecimal engageAvant = budgetService.budgetActuel(demande.getDirection()).getMontantEngage();
+
+        BonCommande commande = commandeService.creer(demande.getId(), LocalDate.now().plusDays(5), "Magasin", null);
+
+        assertThat(commande.getFournisseur().getNom()).isEqualTo("SIRAMA");
+        assertThat(commande.getLignes()).hasSize(1);
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.COMMANDEE);
+        assertThat(budgetService.budgetActuel(demande.getDirection()).getMontantEngage())
+                .isEqualByComparingTo(engageAvant.add(commande.totalTTC()));
+        assertThatThrownBy(() -> commandeService.creer(demande.getId(), LocalDate.now(), null, null))
+                .isInstanceOf(RegleMetierException.class);
     }
 }
