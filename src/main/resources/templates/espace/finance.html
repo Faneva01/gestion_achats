@@ -1,21 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Mon espace')}"></head>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Mon espace', ~{::#contenu})}">
 <body>
-<aside th:replace="~{fragments/layout :: sidebar}"></aside>
-<div class="ga-main">
-    <header th:replace="~{fragments/layout :: topbar}"></header>
-    <main class="ga-content">
-        <div th:replace="~{fragments/layout :: messages}"></div>
-        <div class="page-header">
-            <div>
-                <nav><ol class="breadcrumb"><li class="breadcrumb-item">Accueil</li></ol></nav>
-                <h1>Mon espace — Finance</h1>
-            </div>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Accueil</li></ol></nav>
+            <h1>Mon espace — Finance</h1>
         </div>
-        <div th:replace="~{fragments/composants :: bienvenue('Contrôle budgétaire avant engagement, rapprochement des factures et règlements.')}"></div>
-    </main>
+    </div>
+    <div th:replace="~{fragments/composants :: bienvenue('Contrôle budgétaire avant engagement, rapprochement des factures et règlements.')}"></div>
 </div>
-<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

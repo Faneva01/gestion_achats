@@ -58,6 +58,15 @@ public class Utilisateur {
         return roles.contains(role);
     }
 
+    public boolean aUnDesRoles(String... nomsRoles) {
+        for (String nom : nomsRoles) {
+            if (roles.contains(Role.valueOf(nom))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Role rolePrincipal() {
         for (Role role : Role.values()) {
             if (roles.contains(role)) {

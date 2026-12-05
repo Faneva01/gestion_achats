@@ -2,6 +2,7 @@ package com.gestionachats.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +31,7 @@ public class SecurityConfig {
                 .requestMatchers("/espace/magasin").hasRole(MAGASIN)
                 .requestMatchers("/espace/direction").hasRole(DIRECTEUR)
                 .requestMatchers("/parametres/**").hasAnyRole(ADMIN, DF)
+                .requestMatchers(HttpMethod.POST, "/budgets/**").hasAnyRole(ADMIN, DF)
                 .requestMatchers("/budgets/**").hasAnyRole(ADMIN, DF, COMPTABLE, DG)
                 .requestMatchers("/finance/**").hasAnyRole(DF, COMPTABLE)
                 .requestMatchers("/achat/**").hasRole(ACHAT)

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, contenu)">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<div class="ga-main">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+    <main class="ga-content">
+        <div th:replace="~{fragments/layout :: messages}"></div>
+        <th:block th:replace="${contenu}"></th:block>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
