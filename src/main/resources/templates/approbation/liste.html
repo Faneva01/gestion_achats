@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Approbations', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Validation</li><li class="breadcrumb-item">Approbations</li></ol></nav>
+            <h1>Approbations hiérarchiques</h1>
+        </div>
+    </div>
+
+    <div class="alert alert-info small">
+        <i class="bi bi-diagram-3"></i> Niveaux (cumulatifs) :
+        <span th:each="s, i : ${seuils}">
+            <b th:text="'N' + ${s.niveau}"></b>
+            <th:block th:text="${s.montantMax != null} ? '≤ ' + ${@fmt.montant(s.montantMax)} + ' Ar' : 'au-delà'"></th:block>
+            (<th:block th:text="${s.role.name() == 'DIRECTEUR'} ? 'directeur de la direction demandeuse' : ${s.role.libelle}"></th:block>)<th:block th:unless="${i.last}"> ; </th:block>
+        </span>.
+        <th:block th:if="${estDG}">La Direction Générale peut aussi décider directement sans attendre les niveaux inférieurs.</th:block>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Demande</th><th>Direction</th><th>Fournisseur retenu</th><th class="num">Total TTC</th><th>Validations</th><th>Décision</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${demandes}" th:with="peutApprouver=${@approbationService.peutApprouver(d, utilisateur)}">
+                    <td><a th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.reference}"></a></td>
+                    <td th:text="${d.direction.nom}"></td>
+                    <td><a th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.proformaRetenue.fournisseur.nom}"></a></td>
+                    <td class="num" th:text="${@fmt.montant(d.proformaRetenue.totalTTC())}"></td>
+                    <td>
+                        <span th:each="n : ${#numbers.sequence(1, d.niveauRequis)}" class="badge me-1"
+                              th:classappend="${n <= d.niveauValide} ? 'bg-success' : 'bg-warning text-dark'"
+                              th:text="'N' + ${n} + (${n <= d.niveauValide} ? ' ✔' : ' …')"></span>
+                    </td>
+                    <td class="actions">
+                        <form th:action="@{/approbations/{id}(id=${d.id})}" method="post" class="d-flex gap-2 align-items-center">
+                            <input class="form-control form-control-sm" name="motif" placeholder="Motif" style="min-width: 10rem">
+                            <th:block th:if="${peutApprouver}">
+                                <button class="btn btn-sm btn-success" name="decision" value="APPROUVEE" type="submit" th:text="'Valider N' + ${d.niveauValide + 1}"></button>
+                                <button class="btn btn-sm btn-outline-danger" name="decision" value="REJETEE" type="submit">Rejeter</button>
+                            </th:block>
+                            <th:block th:if="${estDG and !peutApprouver}">
+                                <input type="hidden" name="directDG" value="true">
+                                <button class="btn btn-sm btn-danger" name="decision" value="APPROUVEE" type="submit">Approuver directement</button>
+                                <button class="btn btn-sm btn-outline-danger" name="decision" value="REJETEE" type="submit">Rejeter</button>
+                            </th:block>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${demandes.isEmpty()}"><td colspan="6" class="text-center text-muted py-4">Aucune demande en attente de votre approbation.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

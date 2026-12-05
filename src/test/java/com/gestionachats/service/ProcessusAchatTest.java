@@ -48,6 +48,9 @@ class ProcessusAchatTest {
     private Scenario scenario;
 
     @Autowired
+    private ApprobationService approbationService;
+
+    @Autowired
     private UtilisateurRepository utilisateurRepository;
 
     @Autowired
@@ -150,5 +153,29 @@ class ProcessusAchatTest {
         consultationService.choisirFournisseur(demande.getId(), parPrix.get(1).proforma().getId(), "Livraison rapide");
         assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_APPROBATION);
         assertThat(demande.getNiveauRequis()).isEqualTo(2);
+    }
+
+    @Test
+    void lesNiveauxDApprobationSontCumulatifs() {
+        DemandeAchat demande = scenario.demandeEnApprobation("P-005", 2, "900000");
+        assertThat(demande.getNiveauRequis()).isEqualTo(2);
+
+        assertThatThrownBy(() -> approbationService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur("lalao@societe.mg")))
+                .isInstanceOf(RegleMetierException.class);
+
+        approbationService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur("fara@societe.mg"));
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_APPROBATION);
+
+        approbationService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur("lalao@societe.mg"));
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.APPROUVEE);
+    }
+
+    @Test
+    void laDirectionGeneralePeutApprouverDirectement() {
+        DemandeAchat demande = scenario.demandeEnApprobation("MP-001", 5000, "3500");
+        assertThat(demande.getNiveauRequis()).isEqualTo(3);
+
+        approbationService.deciderDirectementDG(demande.getId(), Decision.APPROUVEE, "Urgent production", utilisateur("mamy@societe.mg"));
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.APPROUVEE);
     }
 }
