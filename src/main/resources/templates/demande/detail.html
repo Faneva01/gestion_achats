@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${demande.reference}, ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item"><a th:href="@{/demandes}">Demandes d'achat</a></li><li class="breadcrumb-item">Détail</li></ol></nav>
+            <h1 th:text="${demande.reference}"></h1>
+        </div>
+        <div class="actions" th:if="${demande.statut.name() == 'BROUILLON' and demande.demandeur.id == utilisateur.id}">
+            <form th:action="@{/demandes/{id}/supprimer(id=${demande.id})}" method="post">
+                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Supprimer</button>
+            </form>
+            <a th:href="@{/demandes/{id}/modifier(id=${demande.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+            <form th:action="@{/demandes/{id}/soumettre(id=${demande.id})}" method="post">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Soumettre</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="workflow" th:if="${demande.statut.name() != 'REJETEE' and demande.statut.name() != 'DISPATCHEE'}">
+                <th:block th:each="e, i : ${etapes}">
+                    <span class="step"
+                          th:classappend="${demande.statut == e} ? 'current' : (${demande.statut.ordre > e.ordre} ? 'done')"
+                          th:text="${e.libelle}"></span>
+                    <span class="arrow" th:unless="${i.last}">→</span>
+                </th:block>
+            </div>
+            <div th:if="${demande.statut.name() == 'REJETEE' or demande.statut.name() == 'DISPATCHEE'}">
+                Statut : <span th:replace="~{fragments/composants :: statut(${demande.statut})}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card mb-3">
+                <div class="card-header">Informations <span th:replace="~{fragments/composants :: statut(${demande.statut})}"></span></div>
+                <div class="card-body row">
+                    <dl class="col-md-6 mb-0">
+                        <dt>Demandeur</dt><dd th:text="${demande.demandeur.nom} + ' — ' + ${demande.direction.nom}"></dd>
+                        <dt>Type</dt><dd th:text="${demande.type.libelle}"></dd>
+                        <dt>Créée le</dt><dd th:text="${@fmt.dateHeure(demande.dateCreation)}"></dd>
+                    </dl>
+                    <dl class="col-md-6 mb-0">
+                        <dt>Date souhaitée</dt><dd th:text="${@fmt.date(demande.dateSouhaitee)}"></dd>
+                        <dt>Priorité</dt><dd th:text="${demande.urgent} ? 'Urgent (délai de livraison prioritaire)' : 'Normale'"></dd>
+                        <dt>Justification</dt><dd th:text="${demande.justification}"></dd>
+                    </dl>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header">Lignes</div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Produit</th><th class="num">Quantité</th><th class="num">Servie par le stock</th><th class="num">À acheter</th><th class="num">PU estimé</th><th class="num">Montant estimé</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${demande.lignes}">
+                            <td th:text="${l.produit.designation}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantite)} + ' ' + ${l.produit.unite}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteDispatchee)}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteAAcheter())}"></td>
+                            <td class="num" th:text="${@fmt.montant(l.prixEstime)}"></td>
+                            <td class="num" th:text="${@fmt.montant(l.montantEstime())}"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot><tr><th colspan="5" class="text-end">Total estimé</th><th class="num" th:text="${@fmt.montant(demande.montantEstime())} + ' Ar'"></th></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+            <th:block th:replace="~{demande/sections :: suite}"></th:block>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">Validations</div>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Étape</th><th>Par</th><th>Décision</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${demande.approbations}">
+                            <td th:text="${a.etape}"></td>
+                            <td th:text="${a.approbateur.nom}"></td>
+                            <td><span th:replace="~{fragments/composants :: statut(${a.decision})}"></span></td>
+                            <td th:text="${@fmt.dateHeure(a.date)}"></td>
+                        </tr>
+                        <tr th:if="${demande.approbations.isEmpty()}"><td colspan="4" class="text-muted text-center">Aucune validation pour l'instant.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Historique</div>
+                <div class="card-body">
+                    <ul class="timeline">
+                        <li th:each="h : ${historique}">
+                            <div class="time" th:text="${@fmt.dateHeure(h.date)} + ' — ' + ${h.utilisateur}"></div>
+                            <span th:text="${h.action}"></span>
+                            <span class="text-muted small" th:if="${h.nouvelEtat != null}" th:text="'→ ' + ${h.nouvelEtat}"></span>
+                            <div class="small text-muted" th:if="${h.motif != null}" th:text="${h.motif}"></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

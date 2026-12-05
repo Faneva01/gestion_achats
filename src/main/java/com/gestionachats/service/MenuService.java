@@ -29,6 +29,9 @@ public class MenuService {
         List<MenuSection> menu = new ArrayList<>();
         menu.add(new MenuSection(null, List.of(
                 new MenuItem(utilisateur.urlEspace(), "bi-house", "Mon espace"))));
+        menu.add(new MenuSection("Demandes d'achat", List.of(
+                new MenuItem("/demandes", "bi-list-check", "Mes demandes"),
+                new MenuItem("/demandes/nouvelle", "bi-plus-circle", "Nouvelle demande"))));
 
         Set<String> urlsDejaAjoutees = new HashSet<>();
         for (Role role : Role.values()) {
