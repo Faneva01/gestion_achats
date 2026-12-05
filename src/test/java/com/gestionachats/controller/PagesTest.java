@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.gestionachats.Scenario;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.DemandeAchat;
+import com.gestionachats.model.Reception;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -70,5 +71,15 @@ class PagesTest {
     void pagesDuDirecteurIT() throws Exception {
         scenario.demandeEnApprobation("P-005", 2, "900000");
         afficher("/approbations", "/espace/direction", "/demandes?vue=direction");
+    }
+
+    @Test
+    @WithUserDetails("tiana@societe.mg")
+    void pagesDuMagasinier() throws Exception {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        Reception reception = scenario.receptionner(commande, "BL-1", 5, 2, 3);
+        afficher("/receptions", "/receptions/nouvelle/" + commande.getId(), "/receptions/" + reception.getId(),
+                "/stock/quarantaine", "/stock", "/stock/mouvements", "/commandes", "/commandes/" + commande.getId(),
+                "/espace/magasin");
     }
 }

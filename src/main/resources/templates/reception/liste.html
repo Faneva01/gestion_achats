@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Réceptions', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Réception</li><li class="breadcrumb-item">BL / BR</li></ol></nav>
+            <h1>Réceptions</h1>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Commandes en attente de livraison <span class="badge bg-primary" th:text="${commandes.size()}"></span></div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>N° BC</th><th>Fournisseur</th><th>Livraison prévue</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${commandes}">
+                    <td><a th:href="@{/commandes/{id}(id=${c.id})}" th:text="${c.numero}"></a></td>
+                    <td th:text="${c.fournisseur.nom}"></td>
+                    <td th:text="${@fmt.date(c.dateLivraisonPrevue)}"></td>
+                    <td><span th:replace="~{fragments/composants :: statut(${c.statut})}"></span></td>
+                    <td class="actions"><a class="btn btn-sm btn-primary" th:href="@{/receptions/nouvelle/{id}(id=${c.id})}"><i class="bi bi-truck"></i> Réceptionner</a></td>
+                </tr>
+                <tr th:if="${commandes.isEmpty()}"><td colspan="5" class="text-center text-muted py-4">Aucune livraison attendue.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Historique des réceptions</div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>N° BR</th><th>Date</th><th>BC</th><th>BL fournisseur</th><th>Réceptionnaire</th><th>Documents</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${receptions}">
+                    <td th:text="${r.numero}"></td>
+                    <td th:text="${@fmt.date(r.dateReception)}"></td>
+                    <td th:text="${r.bonCommande.numero}"></td>
+                    <td th:text="${r.numeroBL}"></td>
+                    <td th:text="${r.receptionnaire.nom}"></td>
+                    <td>
+                        <span class="badge bg-danger" th:if="${r.numeroRetour != null}" th:text="${r.numeroRetour}"></span>
+                        <span class="badge" th:if="${r.numeroResteALivrer != null}" th:classappend="${r.resteALivrerOuvert} ? 'bg-warning text-dark' : 'bg-light text-dark border'" th:text="${r.numeroResteALivrer}"></span>
+                    </td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/receptions/{id}(id=${r.id})}"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                <tr th:if="${receptions.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucune réception enregistrée.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

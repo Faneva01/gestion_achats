@@ -33,6 +33,14 @@ public class LigneCommande {
     @Column(nullable = false)
     private BigDecimal tauxTva;
 
+    private int quantiteRecue;
+
+    private int quantiteAcceptee;
+
+    private int quantiteRefusee;
+
+    private int quantiteQuarantaine;
+
     protected LigneCommande() {
     }
 
@@ -43,6 +51,27 @@ public class LigneCommande {
         this.quantite = ligneProforma.quantite();
         this.prixUnitaire = ligneProforma.getPrixUnitaire();
         this.tauxTva = produit.getTauxTva();
+    }
+
+    public int resteALivrer() {
+        return quantite - quantiteAcceptee - quantiteQuarantaine;
+    }
+
+    public void enregistrerReception(int recue, int acceptee, int refusee, int quarantaine) {
+        quantiteRecue += recue;
+        quantiteAcceptee += acceptee;
+        quantiteRefusee += refusee;
+        quantiteQuarantaine += quarantaine;
+    }
+
+    public void libererQuarantaine(int quantite) {
+        quantiteQuarantaine -= quantite;
+        quantiteAcceptee += quantite;
+    }
+
+    public void retournerQuarantaine(int quantite) {
+        quantiteQuarantaine -= quantite;
+        quantiteRefusee += quantite;
     }
 
     public BigDecimal montantHT() {
@@ -83,5 +112,21 @@ public class LigneCommande {
 
     public BigDecimal getTauxTva() {
         return tauxTva;
+    }
+
+    public int getQuantiteRecue() {
+        return quantiteRecue;
+    }
+
+    public int getQuantiteAcceptee() {
+        return quantiteAcceptee;
+    }
+
+    public int getQuantiteRefusee() {
+        return quantiteRefusee;
+    }
+
+    public int getQuantiteQuarantaine() {
+        return quantiteQuarantaine;
     }
 }

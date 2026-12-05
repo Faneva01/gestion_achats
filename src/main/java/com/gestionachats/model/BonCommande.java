@@ -69,6 +69,14 @@ public class BonCommande {
         }
     }
 
+    public boolean estEntierementLivre() {
+        return lignes.stream().allMatch(ligne -> ligne.resteALivrer() == 0);
+    }
+
+    public LigneCommande ligne(Long ligneId) {
+        return lignes.stream().filter(ligne -> ligne.getId().equals(ligneId)).findFirst().orElseThrow();
+    }
+
     public BigDecimal totalHT() {
         return lignes.stream().map(LigneCommande::montantHT).reduce(BigDecimal.ZERO, BigDecimal::add);
     }

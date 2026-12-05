@@ -10,6 +10,8 @@
         </div>
         <div class="actions">
             <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+            <a class="btn btn-primary" th:if="${commande.statut.name() == 'ENVOYE' or commande.statut.name() == 'RECEPTION_PARTIELLE'}"
+               th:href="@{/receptions/nouvelle/{id}(id=${commande.id})}"><i class="bi bi-truck"></i> Réceptionner</a>
         </div>
     </div>
 
@@ -27,6 +29,31 @@
                 <dt>Statut</dt><dd><span th:replace="~{fragments/composants :: statut(${commande.statut})}"></span></dd>
                 <dt>Paiement</dt><dd th:text="${commande.delaiPaiement} + ' jours'"></dd>
             </dl>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Suivi des livraisons</div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Produit</th><th class="num">Commandé</th><th class="num">Reçu</th><th class="num">Accepté</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th class="num">Reste à livrer</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${commande.lignes}">
+                    <td th:text="${l.produit.designation}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantite)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteRecue)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteAcceptee)}"></td>
+                    <td class="num" th:classappend="${l.quantiteRefusee > 0} ? 'text-danger'" th:text="${@fmt.nombre(l.quantiteRefusee)}"></td>
+                    <td class="num" th:text="${@fmt.nombre(l.quantiteQuarantaine)}"></td>
+                    <td class="num fw-bold" th:text="${@fmt.nombre(l.resteALivrer())}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body small" th:with="receptions=${@receptionService.receptionsDe(commande)}" th:if="${!receptions.isEmpty()}">
+            <b>Réceptions :</b>
+            <a th:each="r : ${receptions}" class="me-2" th:href="@{/receptions/{id}(id=${r.id})}"
+               th:text="${r.numero} + ' (BL ' + ${r.numeroBL} + ')'"></a>
         </div>
     </div>
 
