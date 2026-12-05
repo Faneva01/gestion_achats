@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Bons de commande', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item">Bons de commande</li></ol></nav>
+            <h1>Bons de commande</h1>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${utilisateur.aUnDesRoles('RESP_ACHAT') and !demandesACommander.isEmpty()}">
+        <div class="card-header">DA approuvées à commander <span class="badge bg-primary" th:text="${demandesACommander.size()}"></span></div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Demande</th><th>Direction</th><th>Fournisseur retenu</th><th class="num">Total TTC</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${demandesACommander}">
+                    <td><a th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.reference}"></a></td>
+                    <td th:text="${d.direction.nom}"></td>
+                    <td th:text="${d.proformaRetenue.fournisseur.nom}"></td>
+                    <td class="num" th:text="${@fmt.montant(d.proformaRetenue.totalTTC())}"></td>
+                    <td class="actions"><a class="btn btn-sm btn-primary" th:href="@{/commandes/nouvelle/{id}(id=${d.id})}"><i class="bi bi-plus"></i> Créer le BC</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>N° BC</th><th>DA d'origine</th><th>Fournisseur</th><th>Date</th><th class="num">Total TTC</th><th>Livraison prévue</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${commandes}">
+                    <td th:text="${c.numero}"></td>
+                    <td><a th:href="@{/demandes/{id}(id=${c.demande.id})}" th:text="${c.demande.reference}"></a></td>
+                    <td th:text="${c.fournisseur.nom}"></td>
+                    <td th:text="${@fmt.date(c.dateCommande)}"></td>
+                    <td class="num" th:text="${@fmt.montant(c.totalTTC())}"></td>
+                    <td th:text="${@fmt.date(c.dateLivraisonPrevue)}"></td>
+                    <td><span th:replace="~{fragments/composants :: statut(${c.statut})}"></span></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/commandes/{id}(id=${c.id})}"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                <tr th:if="${commandes.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">Aucun bon de commande.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -11,11 +11,15 @@ import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.FournisseurRepository;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.repository.UtilisateurRepository;
+import com.gestionachats.model.BonCommande;
+import com.gestionachats.service.ApprobationService;
+import com.gestionachats.service.CommandeService;
 import com.gestionachats.service.ConsultationService;
 import com.gestionachats.service.DemandeService;
 import com.gestionachats.service.TraitementDemandeService;
 import com.gestionachats.service.ValidationBudgetService;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -25,18 +29,23 @@ public class Scenario {
     private final ValidationBudgetService validationBudgetService;
     private final TraitementDemandeService traitementService;
     private final ConsultationService consultationService;
+    private final ApprobationService approbationService;
+    private final CommandeService commandeService;
     private final UtilisateurRepository utilisateurRepository;
     private final ProduitRepository produitRepository;
     private final FournisseurRepository fournisseurRepository;
 
     public Scenario(DemandeService demandeService, ValidationBudgetService validationBudgetService,
                     TraitementDemandeService traitementService, ConsultationService consultationService,
+                    ApprobationService approbationService, CommandeService commandeService,
                     UtilisateurRepository utilisateurRepository, ProduitRepository produitRepository,
                     FournisseurRepository fournisseurRepository) {
         this.demandeService = demandeService;
         this.validationBudgetService = validationBudgetService;
         this.traitementService = traitementService;
         this.consultationService = consultationService;
+        this.approbationService = approbationService;
+        this.commandeService = commandeService;
         this.utilisateurRepository = utilisateurRepository;
         this.produitRepository = produitRepository;
         this.fournisseurRepository = fournisseurRepository;
@@ -91,5 +100,16 @@ public class Scenario {
         Long sirama = consultationService.proformas(demande).get(1).getId();
         consultationService.choisirFournisseur(demande.getId(), sirama, "Livraison rapide");
         return demande;
+    }
+
+    public DemandeAchat demandeApprouvee(String codeProduit, int quantite, String prix) {
+        DemandeAchat demande = demandeEnApprobation(codeProduit, quantite, prix);
+        approbationService.deciderDirectementDG(demande.getId(), Decision.APPROUVEE, null, utilisateur("mamy@societe.mg"));
+        return demande;
+    }
+
+    public BonCommande commande(String codeProduit, int quantite, String prix) {
+        DemandeAchat demande = demandeApprouvee(codeProduit, quantite, prix);
+        return commandeService.creer(demande.getId(), LocalDate.now().plusDays(7), "Magasin central", null);
     }
 }

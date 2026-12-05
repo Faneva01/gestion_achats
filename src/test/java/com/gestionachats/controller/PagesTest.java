@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gestionachats.Scenario;
+import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.DemandeAchat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,13 +37,16 @@ class PagesTest {
         DemandeAchat soumise = scenario.demandeSoumise("paul@societe.mg", "P-001", 10, "25000");
         DemandeAchat consultation = scenario.demandeAvecTroisProformas("P-005", 2, "900000");
         DemandeAchat approbation = scenario.demandeEnApprobation("P-003", 50, "30000");
+        DemandeAchat approuvee = scenario.demandeApprouvee("P-002", 5, "15000");
+        BonCommande commande = scenario.commande("P-001", 10, "25000");
 
         afficher("/achat/demandes", "/achat/consultations",
                 "/achat/consultations/" + consultation.getId(),
                 "/achat/consultations/" + consultation.getId() + "/comparaison",
                 "/achat/consultations/" + consultation.getId() + "/comparaison?criteres=QUALITE&criteres=PRIX",
                 "/demandes/" + soumise.getId(), "/demandes/" + consultation.getId(), "/demandes/" + approbation.getId(),
-                "/demandes?vue=toutes");
+                "/demandes?vue=toutes", "/commandes", "/commandes/nouvelle/" + approuvee.getId(),
+                "/commandes/" + commande.getId(), "/demandes/" + commande.getDemande().getId());
     }
 
     @Test
