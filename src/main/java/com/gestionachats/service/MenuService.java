@@ -24,6 +24,9 @@ public class MenuService {
     private static final MenuItem PRODUITS = new MenuItem("/produits", "bi-tags", "Produits");
     private static final MenuItem BUDGETS = new MenuItem("/budgets", "bi-wallet2", "Budgets");
     private static final MenuItem VALIDATION_BUDGET = new MenuItem("/finance/validations", "bi-cash-coin", "Validation budgétaire");
+    private static final MenuItem TRAITEMENT_DA = new MenuItem("/achat/demandes", "bi-box-seam", "Vérification stock");
+    private static final MenuItem STOCK = new MenuItem("/stock", "bi-boxes", "État du stock");
+    private static final MenuItem MOUVEMENTS = new MenuItem("/stock/mouvements", "bi-arrow-left-right", "Mouvements");
     private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
@@ -65,7 +68,11 @@ public class MenuService {
             case CHEF_COMPTABLE -> List.of(
                     new MenuSection("Budget", List.of(VALIDATION_BUDGET, BUDGETS)));
             case RESP_ACHAT -> List.of(
+                    new MenuSection("Traitement des DA", List.of(TRAITEMENT_DA)),
+                    new MenuSection("Stock", List.of(STOCK, MOUVEMENTS)),
                     new MenuSection("Référentiels", List.of(FOURNISSEURS, PRODUITS)));
+            case MAGASINIER -> List.of(
+                    new MenuSection("Stock", List.of(STOCK, MOUVEMENTS)));
             default -> List.of();
         };
     }

@@ -41,6 +41,9 @@ class ReferentielControllerTest {
     @Test
     @WithUserDetails("jean@societe.mg")
     void responsableAchatGereLesFournisseurs() throws Exception {
+        for (String url : new String[]{"/achat/demandes", "/stock", "/stock/mouvements"}) {
+            mockMvc.perform(get(url)).andExpect(status().isOk());
+        }
         mockMvc.perform(post("/fournisseurs").with(csrf())
                         .param("code", "F-099").param("nom", "TEST").param("email", "t@t.mg"))
                 .andExpect(status().is3xxRedirection());

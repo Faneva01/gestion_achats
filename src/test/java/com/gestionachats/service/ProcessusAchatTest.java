@@ -31,6 +31,12 @@ class ProcessusAchatTest {
     private ValidationBudgetService validationBudgetService;
 
     @Autowired
+    private TraitementDemandeService traitementService;
+
+    @Autowired
+    private StockService stockService;
+
+    @Autowired
     private UtilisateurRepository utilisateurRepository;
 
     @Autowired
@@ -83,5 +89,30 @@ class ProcessusAchatTest {
                 .isInstanceOf(RegleMetierException.class);
         validationBudgetService.decider(demande.getId(), Decision.REJETEE, "Hors budget", utilisateur("hery@societe.mg"));
         assertThat(demande.getStatut()).isEqualTo(StatutDemande.REJETEE);
+    }
+
+    @Test
+    void uneDemandeDisponibleEnStockEstDispatcheeEtClose() {
+        DemandeAchat demande = demandeSoumise("paul@societe.mg", "P-004", 100, "800");
+        validationBudgetService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur("hery@societe.mg"));
+        int stockAvant = stockService.disponible(produit("P-004"));
+
+        traitementService.dispatcherDepuisLeStock(demande.getId());
+
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.DISPATCHEE);
+        assertThat(stockService.disponible(produit("P-004"))).isEqualTo(stockAvant - 100);
+    }
+
+    @Test
+    void unDispatchPartielLaisseLeResteAAcheter() {
+        DemandeAchat demande = demandeSoumise("paul@societe.mg", "P-001", 10, "25000");
+        validationBudgetService.decider(demande.getId(), Decision.APPROUVEE, null, utilisateur("lalao@societe.mg"));
+
+        traitementService.dispatcherDepuisLeStock(demande.getId());
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.VALIDEE_FINANCE);
+        assertThat(demande.getLignes().get(0).quantiteAAcheter()).isEqualTo(6);
+
+        traitementService.lancerAchat(demande.getId());
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_CONSULTATION);
     }
 }
