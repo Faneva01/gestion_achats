@@ -1,0 +1,55 @@
+package com.gestionachats.controller;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.gestionachats.Scenario;
+import com.gestionachats.model.DemandeAchat;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithUserDetails;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class PagesTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private Scenario scenario;
+
+    private void afficher(String... urls) throws Exception {
+        for (String url : urls) {
+            mockMvc.perform(get(url)).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    @WithUserDetails("jean@societe.mg")
+    void pagesDuResponsableAchat() throws Exception {
+        DemandeAchat soumise = scenario.demandeSoumise("paul@societe.mg", "P-001", 10, "25000");
+        DemandeAchat consultation = scenario.demandeAvecTroisProformas("P-005", 2, "900000");
+        DemandeAchat approbation = scenario.demandeEnApprobation("P-003", 50, "30000");
+
+        afficher("/achat/demandes", "/achat/consultations",
+                "/achat/consultations/" + consultation.getId(),
+                "/achat/consultations/" + consultation.getId() + "/comparaison",
+                "/achat/consultations/" + consultation.getId() + "/comparaison?criteres=QUALITE&criteres=PRIX",
+                "/demandes/" + soumise.getId(), "/demandes/" + consultation.getId(), "/demandes/" + approbation.getId(),
+                "/demandes?vue=toutes");
+    }
+
+    @Test
+    @WithUserDetails("lalao@societe.mg")
+    void pagesDeLaFinance() throws Exception {
+        scenario.demandeSoumise("paul@societe.mg", "P-001", 10, "25000");
+        scenario.demandeSoumise("paul@societe.mg", "P-004", 10, "800");
+        afficher("/finance/validations", "/budgets", "/parametres", "/espace/finance");
+    }
+}

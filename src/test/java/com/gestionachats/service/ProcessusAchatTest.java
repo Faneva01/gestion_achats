@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.gestionachats.dto.DemandeForm;
 import com.gestionachats.dto.DemandeForm.LigneForm;
 import com.gestionachats.exception.RegleMetierException;
+import com.gestionachats.Scenario;
+import com.gestionachats.model.CritereComparaison;
 import com.gestionachats.model.Decision;
 import com.gestionachats.model.DemandeAchat;
 import com.gestionachats.model.Produit;
@@ -35,6 +37,15 @@ class ProcessusAchatTest {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private ConsultationService consultationService;
+
+    @Autowired
+    private ComparaisonService comparaisonService;
+
+    @Autowired
+    private Scenario scenario;
 
     @Autowired
     private UtilisateurRepository utilisateurRepository;
@@ -114,5 +125,30 @@ class ProcessusAchatTest {
 
         traitementService.lancerAchat(demande.getId());
         assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_CONSULTATION);
+    }
+
+    @Test
+    void aPrixEgalLeFournisseurLePlusRapideEtLePlusSoupleEstPremier() {
+        DemandeAchat demande = scenario.demandeEnConsultation("P-005", 2, "900000");
+        scenario.saisirProforma(demande, "SOMACOU", "900000", 10, 30);
+        scenario.saisirProforma(demande, "SIRAMA", "900000", 7, 45);
+
+        assertThatThrownBy(() -> consultationService.verifierNombreMinimum(demande))
+                .isInstanceOf(RegleMetierException.class);
+
+        scenario.saisirProforma(demande, "DISTRIMAD", "855000", 21, 15);
+        var proformas = consultationService.proformas(demande);
+
+        var parPrix = comparaisonService.classer(proformas, comparaisonService.criteresParDefaut(false));
+        assertThat(parPrix.get(0).proforma().getFournisseur().getNom()).isEqualTo("DISTRIMAD");
+        assertThat(parPrix.get(1).proforma().getFournisseur().getNom()).isEqualTo("SIRAMA");
+
+        var parLivraison = comparaisonService.classer(proformas, java.util.List.of(CritereComparaison.DELAI_LIVRAISON));
+        assertThat(parLivraison.get(0).proforma().getFournisseur().getNom()).isEqualTo("SIRAMA");
+        assertThat(parPrix.get(2).inconvenients()).anyMatch(texte -> texte.contains("sur le total"));
+
+        consultationService.choisirFournisseur(demande.getId(), parPrix.get(1).proforma().getId(), "Livraison rapide");
+        assertThat(demande.getStatut()).isEqualTo(StatutDemande.EN_APPROBATION);
+        assertThat(demande.getNiveauRequis()).isEqualTo(2);
     }
 }

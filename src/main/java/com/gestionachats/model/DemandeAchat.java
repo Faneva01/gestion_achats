@@ -51,6 +51,16 @@ public class DemandeAchat {
     @Column(nullable = false)
     private LocalDateTime dateCreation = LocalDateTime.now();
 
+    @ManyToOne
+    private Proforma proformaRetenue;
+
+    @Column(length = 1000)
+    private String justificationChoix;
+
+    private int niveauRequis;
+
+    private int niveauValide;
+
     @OneToMany(mappedBy = "demande", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<LigneDemande> lignes = new ArrayList<>();
@@ -145,6 +155,38 @@ public class DemandeAchat {
 
     public LocalDateTime getDateCreation() {
         return dateCreation;
+    }
+
+    public Proforma getProformaRetenue() {
+        return proformaRetenue;
+    }
+
+    public void setProformaRetenue(Proforma proformaRetenue) {
+        this.proformaRetenue = proformaRetenue;
+    }
+
+    public String getJustificationChoix() {
+        return justificationChoix;
+    }
+
+    public void setJustificationChoix(String justificationChoix) {
+        this.justificationChoix = justificationChoix;
+    }
+
+    public int getNiveauRequis() {
+        return niveauRequis;
+    }
+
+    public void setNiveauRequis(int niveauRequis) {
+        this.niveauRequis = niveauRequis;
+    }
+
+    public int getNiveauValide() {
+        return niveauValide;
+    }
+
+    public void setNiveauValide(int niveauValide) {
+        this.niveauValide = niveauValide;
     }
 
     public List<LigneDemande> getLignes() {

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Comparaison des fournisseurs', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item"><a th:href="@{/achat/consultations}">Consultations</a></li><li class="breadcrumb-item">Comparaison</li></ol></nav>
+            <h1 th:text="'Comparaison des fournisseurs — ' + ${demande.reference}"></h1>
+        </div>
+        <div class="actions">
+            <a th:href="@{/achat/consultations/{id}(id=${demande.id})}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Pro-formas</a>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Critères de priorité <span class="text-muted small fw-normal">le critère 1 départage d'abord, puis le 2, puis le 3</span></div>
+        <div class="card-body">
+            <form th:action="@{/achat/consultations/{id}/comparaison(id=${demande.id})}" method="get" class="filter-bar">
+                <div th:each="n : ${#numbers.sequence(0, 2)}">
+                    <label class="form-label" th:text="'Priorité ' + ${n + 1}"></label>
+                    <select class="form-select" name="criteres">
+                        <option value="" th:if="${n > 0}">—</option>
+                        <option th:each="c : ${tousLesCriteres}" th:value="${c}" th:text="${c.libelle}"
+                                th:selected="${criteresChoisis.size() > n and criteresChoisis[n] == c}"></option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-sort-down"></i> Classer</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4" th:each="o : ${offres}">
+            <div class="card supplier-card h-100" th:classappend="${o.rang() == 1} ? 'best'">
+                <div class="card-header">
+                    <span class="d-flex align-items-center gap-2"><span class="rank" th:text="${o.rang()}"></span><span th:text="${o.proforma().fournisseur.nom}"></span></span>
+                    <span th:if="${o.rang() == 1}" class="badge bg-success">Recommandé</span>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-3">
+                        <tr><td>Total HT</td><td class="num" th:text="${@fmt.montant(o.proforma().totalHT())} + ' Ar'"></td></tr>
+                        <tr><td>Total TTC</td><td class="num fw-bold" th:text="${@fmt.montant(o.proforma().totalTTC())} + ' Ar'"></td></tr>
+                        <tr><td>Livraison</td><td class="num" th:text="${o.proforma().delaiLivraison} + ' j'"></td></tr>
+                        <tr><td>Paiement</td><td class="num" th:text="${o.proforma().delaiPaiement} + ' j'"></td></tr>
+                        <tr><td>Qualité</td><td class="num" th:text="${o.proforma().qualite} + '/5'"></td></tr>
+                    </table>
+                    <div class="small fw-semibold text-success">Avantages</div>
+                    <ul class="pros small">
+                        <li th:each="a : ${o.avantages()}" th:text="${a}"></li>
+                        <li th:if="${o.avantages().isEmpty()}" class="text-muted">—</li>
+                    </ul>
+                    <div class="small fw-semibold text-danger">Inconvénients</div>
+                    <ul class="cons small mb-0">
+                        <li th:each="i : ${o.inconvenients()}" th:text="${i}"></li>
+                        <li th:if="${o.inconvenients().isEmpty()}" class="text-muted">—</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Choix du fournisseur</div>
+        <div class="card-body">
+            <form th:action="@{/achat/consultations/{id}/choix(id=${demande.id})}" method="post" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label required">Fournisseur retenu</label>
+                    <select class="form-select" name="proformaId">
+                        <option th:each="o : ${offres}" th:value="${o.proforma().id}" th:text="${o.rang()} + '. ' + ${o.proforma().fournisseur.nom}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Justification du choix</label>
+                    <input class="form-control" name="justification" placeholder="ex. même prix, livraison plus rapide, paiement plus long">
+                </div>
+                <div class="col-md-2 form-actions">
+                    <button class="btn btn-success w-100" type="submit"><i class="bi bi-send-check"></i> Valider le choix</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

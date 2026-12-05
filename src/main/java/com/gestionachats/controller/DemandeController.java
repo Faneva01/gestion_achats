@@ -7,6 +7,7 @@ import com.gestionachats.model.TypeAchat;
 import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.service.AuditService;
+import com.gestionachats.service.ConsultationService;
 import com.gestionachats.service.DemandeService;
 import com.gestionachats.service.UtilisateurConnecte;
 import org.springframework.stereotype.Controller;
@@ -26,13 +27,16 @@ public class DemandeController {
     private final DemandeService demandeService;
     private final ProduitRepository produitRepository;
     private final AuditService auditService;
+    private final ConsultationService consultationService;
     private final UtilisateurConnecte utilisateurConnecte;
 
     public DemandeController(DemandeService demandeService, ProduitRepository produitRepository,
-                             AuditService auditService, UtilisateurConnecte utilisateurConnecte) {
+                             AuditService auditService, ConsultationService consultationService,
+                             UtilisateurConnecte utilisateurConnecte) {
         this.demandeService = demandeService;
         this.produitRepository = produitRepository;
         this.auditService = auditService;
+        this.consultationService = consultationService;
         this.utilisateurConnecte = utilisateurConnecte;
     }
 
@@ -72,6 +76,7 @@ public class DemandeController {
         model.addAttribute("demande", demande);
         model.addAttribute("etapes", StatutDemande.etapesDuFlux());
         model.addAttribute("historique", auditService.historique(demande.getReference()));
+        model.addAttribute("proformas", consultationService.proformas(demande));
         return "demande/detail";
     }
 
