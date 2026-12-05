@@ -13,8 +13,8 @@
     <div class="alert alert-info small">
         <i class="bi bi-info-circle"></i> Règles :
         <span th:each="s, i : ${seuils}">
-            <th:block th:if="${s.montantMax != null}" th:text="'≤ ' + ${@fmt.montant(s.montantMax)} + ' Ar → ' + ${s.role.libelle}"></th:block>
-            <th:block th:if="${s.montantMax == null}" th:text="'au-delà → ' + ${s.role.libelle}"></th:block>
+            <th:block th:text="${s.montantMax != null} ? '≤ ' + ${@fmt.montant(s.montantMax)} + ' Ar' : 'au-delà'"></th:block>
+            <i class="bi bi-arrow-right"></i> <th:block th:text="${s.role.libelle}"></th:block>
             <th:block th:unless="${i.last}"> ; </th:block>
         </span>.
         Le créateur d'une demande ne peut pas la valider.

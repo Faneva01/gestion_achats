@@ -12,7 +12,7 @@
 
     <div class="alert alert-warning small">
         <i class="bi bi-shield-lock"></i> Une facture n'est acceptée que si le BC a au moins un bon de réception.
-        Anti-doublon : (fournisseur + n° facture) unique. Le rapprochement BC ↔ BR ↔ facture est fait à l'enregistrement.
+        Anti-doublon : (fournisseur + n° facture) unique. Le rapprochement BC <i class="bi bi-arrow-left-right"></i> BR <i class="bi bi-arrow-left-right"></i> facture est fait à l'enregistrement.
     </div>
 
     <form th:action="@{/factures/nouvelle/{id}(id=${commande.id})}" th:object="${form}" method="post">

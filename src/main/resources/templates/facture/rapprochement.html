@@ -26,7 +26,7 @@
 
     <div class="card mb-3">
         <div class="card-header">
-            <span>Contrôle BC ↔ BR (accepté) ↔ Facture</span>
+            <span>Contrôle BC <i class="bi bi-arrow-left-right"></i> BR (accepté) <i class="bi bi-arrow-left-right"></i> Facture</span>
             <span class="small text-muted" th:text="${facture.fournisseur.nom} + ' · ' + ${facture.bonCommande.numero} + ' · ' + ${@fmt.date(facture.dateFacture)}"></span>
         </div>
         <div class="table-responsive">
@@ -49,7 +49,7 @@
                 </tfoot>
             </table>
         </div>
-        <div class="card-footer small text-muted" th:text="'Tolérance prix : ± ' + ${tolerance} + ' %. Quantité facturée ≤ quantité acceptée. Hors seuil ⇒ facture bloquée.'"></div>
+        <div class="card-footer small text-muted" th:text="'Tolérance prix : ± ' + ${tolerance} + ' %. Quantité facturée ≤ quantité acceptée. Hors seuil : facture bloquée.'"></div>
     </div>
 
     <div class="card" th:if="${facture.statut.name() == 'BLOQUEE' and utilisateur.aUnDesRoles('DIRECTION_FINANCIERE', 'CHEF_COMPTABLE')}">

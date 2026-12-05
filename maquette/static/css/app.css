@@ -185,8 +185,10 @@ body {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--ga-primary-light); color: var(--ga-primary); font-weight: 700;
 }
-.pros li::marker { content: "✔  "; color: #198754; }
-.cons li::marker { content: "✘  "; color: #dc3545; }
+.pros, .cons { list-style: none; padding-left: 0; }
+.pros li, .cons li { display: flex; gap: .4rem; }
+.pros .bi { color: #198754; }
+.cons .bi { color: #dc3545; }
 
 /* ---------- Rapprochement ---------- */
 .match-ok > td   { background: #d1e7dd !important; }
