@@ -1,0 +1,18 @@
+Comptes de démonstration — Gestion des Achats
+Mot de passe de tous les comptes : 1234
+
+Nom             Email                  Direction            Rôle(s)                                   Espace
+--------------  ---------------------  -------------------  ----------------------------------------  ----------------------
+Admin SI        admin@societe.mg       IT                   Administrateur                            /espace/admin
+Rasolo Fara     fara@societe.mg        IT                   Directeur (approbation N1)                /espace/direction
+Randria Paul    paul@societe.mg        IT                   Demandeur (aucun rôle)                    /espace/utilisateur
+Rabe Hery       hery@societe.mg        Finance              Chef comptable                            /espace/finance
+Rasoa Lalao     lalao@societe.mg       Finance              Direction financière (N2) + Directeur     /espace/finance
+Rakoto Jean     jean@societe.mg        Achats               Responsable achat                         /espace/achat
+Ravelo Hasina   hasina@societe.mg      Achats               Directeur                                 /espace/direction
+Rajao Tiana     tiana@societe.mg       Logistique           Magasinier + Directeur                    /espace/magasin
+Andria Mamy     mamy@societe.mg        Direction Générale   Direction générale (N3) + Directeur       /espace/direction-generale
+
+Base de données : PostgreSQL, base « gestionachats », utilisateur « gestionachats », mot de passe « gestionachats ».
+Création : sudo -u postgres psql -f database/init.sql
+Lancement : mvn spring-boot:run puis http://localhost:8080
