@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Réception', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Réception</li><li class="breadcrumb-item"><a th:href="@{/receptions}">BL / BR</a></li><li class="breadcrumb-item">Saisie</li></ol></nav>
+            <h1 th:text="'Réception — ' + ${commande.numero} + ' (' + ${commande.fournisseur.nom} + ')'"></h1>
+        </div>
+    </div>
+
+    <div class="alert alert-secondary small">
+        <i class="bi bi-info-circle"></i> Pour chaque ligne : <b>reçu = accepté + refusé + quarantaine</b>.
+        Seul l'accepté entre dans le stock disponible. Un <b>BRT</b> est généré pour les refus et un <b>RAL</b> pour ce qui reste à livrer.
+    </div>
+
+    <form th:action="@{/receptions/nouvelle/{id}(id=${commande.id})}" th:object="${form}" method="post">
+        <div class="card mb-3">
+            <div class="card-header">Bon de livraison (BL) du fournisseur</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4"><label class="form-label required">N° BL</label><input class="form-control" th:field="*{numeroBL}" required></div>
+                <div class="col-md-4"><label class="form-label required">Date de livraison</label><input type="date" class="form-control" th:field="*{dateLivraison}" required></div>
+                <div class="col-md-4"><label class="form-label">Réceptionnaire</label><input class="form-control" th:value="${utilisateur.nom}" readonly></div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Contrôle ligne par ligne (BC ↔ BL ↔ réel)</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Produit</th><th class="num">Commandé</th><th class="num">Reste</th><th class="num">Sur BL</th><th class="num">Reçu réel</th><th class="num">Accepté</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th>Motif / échéance</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l, i : *{lignes}">
+                        <td>
+                            <span th:text="${l.produit}"></span>
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].ligneCommandeId}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].produit}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].commande}">
+                            <input type="hidden" th:field="*{lignes[__${i.index}__].reste}">
+                        </td>
+                        <td class="num" th:text="${@fmt.nombre(l.commande)}"></td>
+                        <td class="num fw-bold" th:text="${@fmt.nombre(l.reste)}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteBL}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteRecue}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteAcceptee}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteRefusee}"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteQuarantaine}"></td>
+                        <td>
+                            <input class="form-control form-control-sm" list="motifs" placeholder="Conforme" th:field="*{lignes[__${i.index}__].motif}">
+                            <div class="input-group input-group-sm mt-1">
+                                <span class="input-group-text">Échéance quarantaine</span>
+                                <input type="date" class="form-control" th:field="*{lignes[__${i.index}__].echeanceQuarantaine}">
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <datalist id="motifs">
+                <option value="Défectueux"><option value="Pas neuf"><option value="Surplus">
+                <option value="Non conforme à la commande"><option value="Non conforme mais acceptable">
+            </datalist>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/commandes/{id}(id=${commande.id})}" class="btn btn-light">Annuler</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i> Valider la réception</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

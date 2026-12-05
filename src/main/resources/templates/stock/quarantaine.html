@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Quarantaine', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Stock</li><li class="breadcrumb-item">Quarantaine</li></ol></nav>
+            <h1>Produits en quarantaine</h1>
+        </div>
+    </div>
+
+    <div class="alert alert-secondary small">
+        <i class="bi bi-info-circle"></i> Produits non conformes mais acceptables, gardés à part en attendant le remplacement.
+        À l'échéance sans remplacement, ils peuvent être libérés vers le stock disponible ; sinon ils sont retournés au fournisseur.
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Produit</th><th>Origine</th><th class="num">Qté</th><th>Motif</th><th>Échéance</th><th>État</th><th>Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="q : ${quarantaines}">
+                    <td th:text="${q.ligneCommande.produit.designation}"></td>
+                    <td>
+                        <span th:text="${q.reception.numero} + ' · ' + ${q.reception.bonCommande.fournisseur.nom}"></span>
+                        <div class="small text-muted" th:text="${q.reception.bonCommande.numero}"></div>
+                    </td>
+                    <td class="num" th:text="${@fmt.nombre(q.quantite)}"></td>
+                    <td class="wrap" th:text="${q.motif}"></td>
+                    <td>
+                        <span th:text="${@fmt.date(q.dateEcheance)}"></span>
+                        <span th:if="${q.estEnCours()}" class="badge bg-light text-dark border" th:text="${q.joursRestants() > 0} ? 'J-' + ${q.joursRestants()} : 'Échue'"></span>
+                        <div class="small text-muted" th:text="'Entrée le ' + ${@fmt.date(q.dateEntree)}"></div>
+                    </td>
+                    <td>
+                        <span th:replace="~{fragments/composants :: statut(${q.etat})}"></span>
+                        <div class="small text-muted" th:if="${q.numeroRetour != null}" th:text="${q.numeroRetour}"></div>
+                    </td>
+                    <td class="actions">
+                        <th:block th:if="${q.estEnCours()}">
+                            <form th:action="@{/stock/quarantaine/{id}/liberer(id=${q.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-success" th:disabled="${!q.peutEtreLiberee()}" title="Possible à partir de l’échéance"><i class="bi bi-box-arrow-in-down"></i> Libérer</button>
+                            </form>
+                            <form th:action="@{/stock/quarantaine/{id}/retourner(id=${q.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-return-left"></i> Retourner</button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                <tr th:if="${quarantaines.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucun produit en quarantaine.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

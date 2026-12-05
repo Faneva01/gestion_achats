@@ -12,7 +12,10 @@ import com.gestionachats.repository.FournisseurRepository;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.repository.UtilisateurRepository;
 import com.gestionachats.model.BonCommande;
+import com.gestionachats.dto.ReceptionForm;
+import com.gestionachats.model.Reception;
 import com.gestionachats.service.ApprobationService;
+import com.gestionachats.service.ReceptionService;
 import com.gestionachats.service.CommandeService;
 import com.gestionachats.service.ConsultationService;
 import com.gestionachats.service.DemandeService;
@@ -31,6 +34,7 @@ public class Scenario {
     private final ConsultationService consultationService;
     private final ApprobationService approbationService;
     private final CommandeService commandeService;
+    private final ReceptionService receptionService;
     private final UtilisateurRepository utilisateurRepository;
     private final ProduitRepository produitRepository;
     private final FournisseurRepository fournisseurRepository;
@@ -38,6 +42,7 @@ public class Scenario {
     public Scenario(DemandeService demandeService, ValidationBudgetService validationBudgetService,
                     TraitementDemandeService traitementService, ConsultationService consultationService,
                     ApprobationService approbationService, CommandeService commandeService,
+                    ReceptionService receptionService,
                     UtilisateurRepository utilisateurRepository, ProduitRepository produitRepository,
                     FournisseurRepository fournisseurRepository) {
         this.demandeService = demandeService;
@@ -46,6 +51,7 @@ public class Scenario {
         this.consultationService = consultationService;
         this.approbationService = approbationService;
         this.commandeService = commandeService;
+        this.receptionService = receptionService;
         this.utilisateurRepository = utilisateurRepository;
         this.produitRepository = produitRepository;
         this.fournisseurRepository = fournisseurRepository;
@@ -111,5 +117,21 @@ public class Scenario {
     public BonCommande commande(String codeProduit, int quantite, String prix) {
         DemandeAchat demande = demandeApprouvee(codeProduit, quantite, prix);
         return commandeService.creer(demande.getId(), LocalDate.now().plusDays(7), "Magasin central", null);
+    }
+
+    public Reception receptionner(BonCommande commande, String numeroBL, int acceptee, int refusee, int quarantaine) {
+        ReceptionForm form = receptionService.nouveauFormulaire(commande);
+        form.setNumeroBL(numeroBL);
+        ReceptionForm.LigneForm ligne = form.getLignes().get(0);
+        ligne.setQuantiteBL(acceptee + refusee + quarantaine);
+        ligne.setQuantiteRecue(acceptee + refusee + quarantaine);
+        ligne.setQuantiteAcceptee(acceptee);
+        ligne.setQuantiteRefusee(refusee);
+        ligne.setQuantiteQuarantaine(quarantaine);
+        if (refusee + quarantaine > 0) {
+            ligne.setMotif("Défectueux");
+            ligne.setEcheanceQuarantaine(LocalDate.now().plusDays(30));
+        }
+        return receptionService.receptionner(commande.getId(), form, utilisateur("tiana@societe.mg"));
     }
 }

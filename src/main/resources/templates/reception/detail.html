@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page(${reception.numero}, ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Réception</li><li class="breadcrumb-item"><a th:href="@{/receptions}">BL / BR</a></li><li class="breadcrumb-item">Documents</li></ol></nav>
+            <h1 th:text="${reception.numero} + ' — documents générés'"></h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-outline-primary" th:href="@{/commandes/{id}(id=${reception.bonCommande.id})}"><i class="bi bi-file-earmark-text"></i> Voir le BC</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Bon de réception (BR) <span class="badge badge-status st-valide">Validé</span></div>
+                <div class="card-body small">
+                    <p class="mb-2"><b th:text="${reception.numero}"></b> du <span th:text="${@fmt.date(reception.dateReception)}"></span>
+                        — <span th:text="${reception.bonCommande.numero}"></span> / BL <span th:text="${reception.numeroBL}"></span></p>
+                    <table class="table table-sm">
+                        <thead><tr><th>Produit</th><th class="num">Reçu</th><th class="num">Accepté</th><th class="num">Quar.</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${reception.lignes}">
+                            <td th:text="${l.ligneCommande.produit.designation}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteRecue)}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteAcceptee)}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteQuarantaine)}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="mt-2 text-success"><i class="bi bi-box-arrow-in-down"></i> Entrée en stock : quantités acceptées.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Bon de retour (BRT)
+                    <span class="badge badge-status" th:classappend="${reception.numeroRetour != null} ? 'st-attente' : 'st-brouillon'" th:text="${reception.numeroRetour != null} ? 'À retourner' : 'Aucun'"></span>
+                </div>
+                <div class="card-body small">
+                    <th:block th:if="${reception.numeroRetour != null}">
+                        <p class="mb-2"><b th:text="${reception.numeroRetour}"></b> — <span th:text="${reception.bonCommande.fournisseur.nom}"></span></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Produit</th><th class="num">Qté</th><th>Motif</th></tr></thead>
+                            <tbody>
+                            <tr th:each="l : ${reception.lignesRefusees()}">
+                                <td th:text="${l.ligneCommande.produit.designation}"></td>
+                                <td class="num" th:text="${@fmt.nombre(l.quantiteRefusee)}"></td>
+                                <td th:text="${l.motif}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div class="mt-2 text-danger"><i class="bi bi-box-arrow-up"></i> Retour fournisseur tracé (hors stock).</div>
+                    </th:block>
+                    <p class="text-muted mb-0" th:if="${reception.numeroRetour == null}">Aucun article refusé.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Reste à livrer (RAL)
+                    <span class="badge badge-status" th:classappend="${reception.resteALivrerOuvert} ? 'st-attente' : 'st-brouillon'"
+                          th:text="${reception.numeroResteALivrer == null} ? 'Aucun' : (${reception.resteALivrerOuvert} ? 'Ouvert' : 'Remplacé')"></span>
+                </div>
+                <div class="card-body small">
+                    <th:block th:if="${reception.numeroResteALivrer != null}">
+                        <p class="mb-2"><b th:text="${reception.numeroResteALivrer}"></b> — <span th:text="${reception.bonCommande.fournisseur.nom}"></span></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Produit</th><th class="num">Qté restante</th></tr></thead>
+                            <tbody>
+                            <tr th:each="l : ${reception.lignesResteALivrer()}">
+                                <td th:text="${l.ligneCommande.produit.designation}"></td>
+                                <td class="num" th:text="${@fmt.nombre(l.resteApres)}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <a th:if="${reception.resteALivrerOuvert}" class="btn btn-sm btn-primary mt-2"
+                           th:href="@{/receptions/nouvelle/{id}(id=${reception.bonCommande.id})}"><i class="bi bi-truck"></i> Réceptionner le reliquat</a>
+                        <p class="text-muted mt-2 mb-0" th:unless="${reception.resteALivrerOuvert}">Recalculé par une réception plus récente.</p>
+                    </th:block>
+                    <p class="text-muted mb-0" th:if="${reception.numeroResteALivrer == null}">Commande entièrement livrée.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

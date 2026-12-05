@@ -8,6 +8,9 @@ import com.gestionachats.dto.DemandeForm.LigneForm;
 import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.Scenario;
 import com.gestionachats.model.BonCommande;
+import com.gestionachats.model.Quarantaine;
+import com.gestionachats.model.Reception;
+import com.gestionachats.model.StatutCommande;
 import com.gestionachats.model.CritereComparaison;
 import com.gestionachats.model.Decision;
 import com.gestionachats.model.DemandeAchat;
@@ -57,6 +60,12 @@ class ProcessusAchatTest {
 
     @Autowired
     private BudgetService budgetService;
+
+    @Autowired
+    private ReceptionService receptionService;
+
+    @Autowired
+    private StockService stockService;
 
 
     @Autowired
@@ -202,5 +211,50 @@ class ProcessusAchatTest {
                 .isEqualByComparingTo(engageAvant.add(commande.totalTTC()));
         assertThatThrownBy(() -> commandeService.creer(demande.getId(), LocalDate.now(), null, null))
                 .isInstanceOf(RegleMetierException.class);
+    }
+
+    @Test
+    void uneReceptionPartielleGenereBrtEtRalPuisLeRalEstRecalcule() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        Produit cable = scenario.produit("P-002");
+        int stockAvant = stockService.disponible(cable);
+
+        Reception premiere = scenario.receptionner(commande, "BL-1", 6, 2, 0);
+        assertThat(stockService.disponible(cable)).isEqualTo(stockAvant + 6);
+        assertThat(premiere.getNumeroRetour()).startsWith("BRT-");
+        assertThat(premiere.isResteALivrerOuvert()).isTrue();
+        assertThat(commande.getLignes().get(0).resteALivrer()).isEqualTo(4);
+        assertThat(commande.getStatut()).isEqualTo(StatutCommande.RECEPTION_PARTIELLE);
+
+        Reception seconde = scenario.receptionner(commande, "BL-2", 4, 0, 0);
+        assertThat(premiere.isResteALivrerOuvert()).isFalse();
+        assertThat(seconde.getNumeroResteALivrer()).isNull();
+        assertThat(commande.getStatut()).isEqualTo(StatutCommande.RECEPTIONNE);
+        assertThat(commande.getDemande().getStatut()).isEqualTo(StatutDemande.RECEPTIONNEE);
+        assertThat(stockService.disponible(cable)).isEqualTo(stockAvant + 10);
+    }
+
+    @Test
+    void onNePeutPasAccepterPlusQueLeResteALivrer() {
+        BonCommande commande = scenario.commande("P-002", 5, "15000");
+        assertThatThrownBy(() -> scenario.receptionner(commande, "BL-1", 6, 0, 0))
+                .isInstanceOf(RegleMetierException.class);
+    }
+
+    @Test
+    void laQuarantaineSeLibereApresEcheanceOuRetourneAuFournisseur() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 7, 0, 3);
+        assertThat(commande.getStatut()).isEqualTo(StatutCommande.RECEPTIONNE);
+
+        Quarantaine lot = receptionService.quarantaines().get(0);
+        assertThatThrownBy(() -> receptionService.libererQuarantaine(lot.getId()))
+                .isInstanceOf(RegleMetierException.class);
+
+        receptionService.retournerQuarantaine(lot.getId());
+        assertThat(lot.getNumeroRetour()).startsWith("BRT-");
+        assertThat(commande.getLignes().get(0).resteALivrer()).isEqualTo(3);
+        assertThat(commande.getStatut()).isEqualTo(StatutCommande.RECEPTION_PARTIELLE);
+        assertThat(commande.getDemande().getStatut()).isEqualTo(StatutDemande.COMMANDEE);
     }
 }
