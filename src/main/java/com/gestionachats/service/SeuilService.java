@@ -14,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class SeuilService {
 
     private final SeuilValidationRepository seuilRepository;
+    private final AuditService auditService;
 
-    public SeuilService(SeuilValidationRepository seuilRepository) {
+    public SeuilService(SeuilValidationRepository seuilRepository, AuditService auditService) {
         this.seuilRepository = seuilRepository;
+        this.auditService = auditService;
     }
 
     public List<SeuilValidation> seuils(TypeSeuil type) {
@@ -43,8 +45,11 @@ public class SeuilService {
     public void modifier(Long id, BigDecimal montantMax, Role role) {
         SeuilValidation seuil = seuilRepository.findById(id)
                 .orElseThrow(() -> new RegleMetierException("Seuil introuvable"));
+        String ancien = seuil.getMontantMax() + " / " + seuil.getRole().getLibelle();
         seuil.setMontantMax(montantMax);
         seuil.setRole(role);
+        auditService.enregistrer("MODIFICATION_SEUIL", "Seuil " + seuil.getType() + " N" + seuil.getNiveau(),
+                ancien, montantMax + " / " + role.getLibelle(), null);
     }
 
     private SeuilValidation premierSeuilCouvrant(TypeSeuil type, BigDecimal montant) {

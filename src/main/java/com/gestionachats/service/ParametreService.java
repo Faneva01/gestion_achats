@@ -13,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ParametreService {
 
     private final ParametreRepository parametreRepository;
+    private final AuditService auditService;
 
-    public ParametreService(ParametreRepository parametreRepository) {
+    public ParametreService(ParametreRepository parametreRepository, AuditService auditService) {
         this.parametreRepository = parametreRepository;
+        this.auditService = auditService;
     }
 
     public List<Parametre> tous() {
@@ -34,7 +36,9 @@ public class ParametreService {
     public void modifier(Map<String, String> valeurs) {
         for (Parametre parametre : parametreRepository.findAll()) {
             String valeur = valeurs.get(parametre.getCle());
-            if (valeur != null && !valeur.isBlank()) {
+            if (valeur != null && !valeur.isBlank() && !valeur.trim().equals(parametre.getValeur())) {
+                auditService.enregistrer("MODIFICATION_PARAMETRE", parametre.getCle(),
+                        parametre.getValeur(), valeur.trim(), null);
                 parametre.setValeur(valeur.trim());
             }
         }

@@ -23,7 +23,7 @@ class ReferentielControllerTest {
     @WithUserDetails("admin@societe.mg")
     void adminVoitToutesLesPagesDeParametrage() throws Exception {
         for (String url : new String[]{"/admin/utilisateurs", "/admin/utilisateurs?id=1", "/admin/directions",
-                "/parametres", "/fournisseurs", "/fournisseurs?id=1", "/produits", "/produits?id=1", "/budgets"}) {
+                "/parametres", "/fournisseurs", "/fournisseurs?id=1", "/produits", "/produits?id=1", "/budgets", "/audit", "/audit?document=DA"}) {
             mockMvc.perform(get(url)).andExpect(status().isOk());
         }
     }
