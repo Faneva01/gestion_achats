@@ -10,7 +10,7 @@
         </div>
         <div class="actions">
             <a class="btn btn-outline-primary" th:href="@{/commandes/{id}(id=${reclamation.ligneCommande.bonCommande.id})}"><i class="bi bi-file-earmark-text"></i> Voir le BC</a>
-            <a id="lienMail" class="btn btn-danger" th:href="${reclamation.lienMailto()}" th:data-ouvrir="${ouvrirMail != null}"><i class="bi bi-envelope"></i> Ouvrir dans la messagerie</a>
+            <a class="btn btn-outline-secondary" th:href="${reclamation.lienMailto()}"><i class="bi bi-envelope"></i> Ouvrir dans la messagerie</a>
         </div>
     </div>
 
@@ -25,17 +25,14 @@
                 <dt>Date</dt><dd th:text="${@fmt.dateHeure(reclamation.date)} + ' — ' + ${reclamation.auteur.nom}"></dd>
             </dl>
             <dl class="col-md-4 mb-0">
+                <dt>Envoi</dt>
+                <dd><span class="badge badge-status" th:classappend="${reclamation.envoyee} ? 'st-valide' : 'st-attente'"
+                          th:text="${reclamation.envoyee} ? 'Envoyée par mail' : 'Non envoyée'"></span></dd>
                 <dt>Commentaire interne</dt><dd th:text="${reclamation.commentaire} ?: '—'"></dd>
             </dl>
             <div class="col-12"><hr><pre class="mb-0" style="white-space: pre-wrap; font-family: inherit" th:text="${reclamation.message}"></pre></div>
         </div>
     </div>
-    <script>
-        const lien = document.getElementById('lienMail');
-        if (lien.dataset.ouvrir === 'true') {
-            window.location.href = lien.href;
-        }
-    </script>
 </div>
 </body>
 </html>

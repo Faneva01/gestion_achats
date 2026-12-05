@@ -39,6 +39,8 @@ public class Reclamation {
 
     private LocalDateTime date;
 
+    private boolean envoyee;
+
     public Reclamation() {
     }
 
@@ -125,5 +127,13 @@ public class Reclamation {
 
     public void setDate(LocalDateTime date) {
         this.date = date;
+    }
+
+    public boolean isEnvoyee() {
+        return envoyee;
+    }
+
+    public void marquerEnvoyee() {
+        this.envoyee = true;
     }
 }

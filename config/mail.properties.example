@@ -1,0 +1,23 @@
+# Envoi réel des e-mails de réclamation aux fournisseurs (SMTP)
+#
+# 1. Copier ce fichier HORS du dépôt Git :
+#      mkdir -p ~/.gestionachats && cp config/mail.properties.example ~/.gestionachats/mail.properties
+#      chmod 600 ~/.gestionachats/mail.properties
+# 2. Renseigner l'adresse et le mot de passe d'application ci-dessous.
+# 3. Redémarrer l'application : le journal indique « Envoi des e-mails : ACTIF ».
+#
+# Ne JAMAIS committer ~/.gestionachats/mail.properties (il contient un secret).
+
+app.mail.actif=true
+app.mail.expediteur=votre.adresse@gmail.com
+app.mail.nom-expediteur=Service Achat
+
+# Gmail : utiliser un « mot de passe d'application » (16 caractères),
+# pas le mot de passe habituel du compte (Compte Google > Sécurité > Validation en deux étapes).
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=votre.adresse@gmail.com
+spring.mail.password=xxxxxxxxxxxxxxxx
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true

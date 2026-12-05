@@ -4,3 +4,9 @@ target/
 .vscode/
 .DS_Store
 *.log
+
+# Secrets : ne jamais committer
+mail.properties
+*.env
+.env
+application-local.properties
