@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validation budgétaire — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="finance-validation" data-menu="finance-validation">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Finance</li><li class="breadcrumb-item">Validation budgétaire</li></ol></nav>
+        <h1>Validation budgétaire</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle"></i> Règle configurée : montant ≤ <b>100 000 Ar</b> → validable par le <b>Chef comptable</b> ;
+      au-delà → <b>Direction Financière</b>. Le créateur d'une DA ne peut pas l'approuver (contrôle côté serveur).
+      <a href="../config/seuils-validation.html">Modifier les seuils</a>
+    </div>
+
+    <div class="card mb-3">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Réf.</th><th>Direction / centre de coût</th><th>Objet</th><th class="num">Montant</th><th class="num">Budget restant</th><th>Niveau requis</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../demande/detail.html">DA-2026-0013</a></td><td>Direction Administrative / CC-ADM-01</td><td>Agrafeuses ×10</td><td class="num">80 000</td><td class="num">2 400 000</td><td><span class="badge bg-info-subtle text-info-emphasis">Chef comptable</span></td>
+              <td class="actions"><span data-roles="CHEF_COMPTABLE"><button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#decision">Valider</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decision">Rejeter</button></span>
+                <span class="small text-muted" data-roles="DIRECTION_FINANCIERE,DIRECTION_GENERALE"><i class="bi bi-lock"></i> Réservé au Chef comptable</span></td></tr>
+            <tr><td><a href="../demande/detail.html">DA-2026-0012</a></td><td>Direction IT / CC-INFO-01</td><td>Flash disk 32 Go ×10</td><td class="num">250 000</td><td class="num">1 100 000</td><td><span class="badge bg-warning-subtle text-warning-emphasis">Direction Financière</span></td>
+              <td class="actions"><span data-roles="DIRECTION_FINANCIERE"><button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#decision">Valider</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decision">Rejeter</button></span>
+                <span class="small text-muted" data-roles="CHEF_COMPTABLE"><i class="bi bi-lock"></i> Montant &gt; 100 000 Ar : Direction Financière</span></td></tr>
+            <tr class="table-danger"><td><a href="../demande/detail.html">DA-2026-0010</a></td><td>Direction Achats / CC-PROD-01</td><td>Sucre blanc 5 T</td><td class="num">17 500 000</td><td class="num">12 000 000</td><td><span class="badge bg-warning-subtle text-warning-emphasis">Direction Financière</span></td>
+              <td><span class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Dépasse le budget</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal fade" id="decision" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Décision budgétaire — DA-2026-0012</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Décision</label>
+          <select class="form-select"><option>APPROUVÉ</option><option>REJETÉ</option></select></div>
+        <div class="mb-3"><label class="form-label required">Motif / commentaire</label><textarea class="form-control" rows="3"></textarea>
+          <div class="form-text">Le motif est conservé dans l'historique.</div></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary">Confirmer</button></div>
+    </div></div></div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

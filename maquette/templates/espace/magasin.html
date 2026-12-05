@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon espace — Magasin — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="espace-magasin" data-menu="espace-magasin">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Magasin</li><li class="breadcrumb-item">Accueil</li></ol></nav>
+        <h1>Mon espace — Magasin</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="card welcome mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div><div class="h5 mb-1">Bonjour Rajao Tiana</div><div class="text-muted small">Magasin central — réceptions, retours fournisseurs, stock et quarantaine.</div></div>
+      <div class="d-flex gap-2">
+        <a href="../demande/liste.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-check"></i> Mes demandes <span class="badge bg-primary">3</span></a>
+        <a href="../demande/formulaire.html" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nouvelle demande d'achat</a>
+      </div>
+    </div></div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="card kpi"><div class="card-body">
+        <div class="label">Livraisons attendues</div><div class="value text-primary">4</div></div></div></div>
+      <div class="col-md-3"><div class="card kpi"><div class="card-body">
+        <div class="label">Reliquats (RAL) ouverts</div><div class="value text-warning">2</div></div></div></div>
+      <div class="col-md-3"><div class="card kpi"><div class="card-body">
+        <div class="label">Articles en quarantaine</div><div class="value text-danger">1</div></div></div></div>
+      <div class="col-md-3"><div class="card kpi"><div class="card-body">
+        <div class="label">Sous le seuil mini</div><div class="value ">1</div></div></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card mb-3">
+      <div class="card-header">Livraisons attendues</div>
+      <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>BC</th><th>Fournisseur</th><th>Prévue le</th><th>Contenu</th><th></th></tr></thead><tbody>
+          <tr><td><a href="../commande/detail.html">BC-2026-0006</a></td><td>INFOSTORE</td><td>12/12/2026</td><td>RAL 2 flash disk</td><td class="actions"><a href="../reception/formulaire.html" class="btn btn-sm btn-primary">Réceptionner</a></td></tr>
+          <tr><td><a href="../commande/detail.html">BC-2026-0005</a></td><td>SIRAMA</td><td>08/12/2026</td><td>1 T sucre (remplacement)</td><td class="actions"><a href="../reception/formulaire.html" class="btn btn-sm btn-primary">Réceptionner</a></td></tr></tbody></table></div>
+    </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3">
+      <div class="card-header">Quarantaine — échéances</div>
+      <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Produit</th><th>Qté</th><th>Échéance</th></tr></thead><tbody><tr><td>Sucre (roux)</td><td class="num">1 000 kg</td><td>05/01/2027</td></tr></tbody></table></div>
+    </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

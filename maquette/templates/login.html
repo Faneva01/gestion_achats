@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../static/css/app.css">
+</head>
+<body data-root="" data-page="login" data-menu="login">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Authentification</li></ol></nav>
+        <h1>Connexion</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="container" style="max-width: 980px">
+      <div class="text-center my-4">
+        <h2 class="h3"><i class="bi bi-cart-check text-primary"></i> Gestion des Achats</h2>
+        <p class="text-muted mb-0">Connectez-vous : vous serez redirigé vers l'espace correspondant à votre rôle.<br>
+          <span class="small">Chaque utilisateur, quelle que soit sa direction, peut créer des demandes d'achat.</span></p>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card"><div class="card-body p-4">
+            <h5 class="mb-3"><i class="bi bi-lock"></i> Se connecter</h5>
+            <form id="loginForm">
+              <div class="mb-3"><label class="form-label">Identifiant</label><input class="form-control" id="login" placeholder="ex. jean@societe.mg"></div>
+              <div class="mb-3"><label class="form-label">Mot de passe</label><input type="password" class="form-control" value="demo"></div>
+              <div class="mb-3"><label class="form-label">Rôle (maquette)</label><select class="form-select" id="roleSel"></select></div>
+              <button class="btn btn-primary w-100">Connexion</button>
+            </form>
+          </div></div>
+        </div>
+        <div class="col-lg-8">
+          <div class="small text-muted mb-2">Comptes de démonstration — cliquer pour entrer dans l'espace :</div>
+          <div class="row g-3" id="roleCards"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/js/layout.js"></script>
+<script>
+  const R = window.GA_ROLES || {};
+  const homes = {
+    DIRECTION_IT: "espace/it.html",
+    CHEF_COMPTABLE: "espace/finance.html", DIRECTION_FINANCIERE: "espace/finance.html",
+    RESP_ACHAT: "espace/achat.html", MAGASINIER: "espace/magasin.html",
+    DIRECTION_GENERALE: "espace/direction.html", ADMIN: "espace/admin.html",
+  };
+  const desc = {
+    DIRECTION_IT: "Exemple de direction : demande des achats et valide ses DA (N1).",
+    CHEF_COMPTABLE: "Valide le budget ≤ 100 000 Ar, rapproche et paie les factures.",
+    DIRECTION_FINANCIERE: "Valide le budget > 100 000 Ar, approbation N2, seuils.",
+    RESP_ACHAT: "Stock, pro-formas, comparaison, BC, réception, factures.",
+    MAGASINIER: "Réceptions, BRT/RAL, stock et quarantaine.",
+    DIRECTION_GENERALE: "Approbation finale (N3), suivi global et audit.",
+    ADMIN: "Utilisateurs, rôles et paramétrage.",
+  };
+  const go = (k) => { try { localStorage.setItem("ga.role", k); } catch (e) {} location.href = homes[k] + "?role=" + k; };
+  document.getElementById("roleSel").innerHTML = Object.entries(R).map(([k, r]) => `<option value="${k}">${r.label} — ${r.user}</option>`).join("");
+  document.getElementById("roleCards").innerHTML = Object.entries(R).map(([k, r]) => `
+    <div class="col-md-6"><div class="card role-card h-100" style="--c:${r.color}" data-role="${k}"><div class="card-body">
+      <div class="fw-semibold" style="color:${r.color}">${r.label}</div>
+      <div class="small">${r.user} · ${r.service}</div>
+      <div class="small text-muted mt-1">${desc[k] || ""}</div>
+    </div></div></div>`).join("");
+  document.querySelectorAll(".role-card").forEach(c => c.addEventListener("click", () => go(c.dataset.role)));
+  document.getElementById("loginForm").addEventListener("submit", e => { e.preventDefault(); go(document.getElementById("roleSel").value); });
+</script>
+</body>
+</html>

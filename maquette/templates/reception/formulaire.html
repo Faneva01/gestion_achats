@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réception — BC-2026-0006 — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="reception-form" data-menu="reception-form">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Réception</li><li class="breadcrumb-item">Saisie BL / BR</li></ol></nav>
+        <h1>Réception — BC-2026-0006</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="alert alert-secondary small"><i class="bi bi-info-circle"></i>
+      Distinguer <b>reçu</b>, <b>accepté</b>, <b>refusé</b> et <b>quarantaine</b>. Seule la quantité acceptée devient disponible en stock (une seule fois).
+      Le système génère automatiquement un <b>BRT</b> (refus / surplus) et/ou un <b>RAL</b> (manquant ou à remplacer).</div>
+    <form>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header">Bon de livraison (BL) du fournisseur</div>
+        <div class="card-body row g-3">
+          <div class="col-md-6"><label class="form-label required">N° BL</label><input class="form-control" value="BL-INF-778"></div>
+          <div class="col-md-6"><label class="form-label required">Date de livraison</label><input type="date" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Livreur</label><input class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Scan du BL</label><input type="file" class="form-control"></div>
+        </div>
+      </div></div>
+      <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header">Bon de réception (BR)</div>
+        <div class="card-body row g-3">
+          <div class="col-md-6"><label class="form-label">N° BR</label><input class="form-control" value="(auto) BR-2026-0009" readonly></div>
+          <div class="col-md-6"><label class="form-label required">Date de réception</label><input type="date" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Magasin</label><select class="form-select"><option>Magasin central</option></select></div>
+          <div class="col-md-6"><label class="form-label">Réceptionnaire</label><input class="form-control" value="Rakoto Jean" readonly></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">Contrôle ligne par ligne (BC ↔ BL ↔ réel)</div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead><tr><th>Produit</th><th class="num">Commandé (BC)</th><th class="num">Sur BL</th><th class="num">Reçu réel</th><th class="num">Accepté</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th>Motif / état</th><th class="num">→ RAL</th><th class="num">→ BRT</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Flash disk 32 Go</td><td class="num">10</td>
+              <td><input class="form-control form-control-sm text-end" value="10"></td>
+              <td><input class="form-control form-control-sm text-end" value="10"></td>
+              <td><input class="form-control form-control-sm text-end" value="8"></td>
+              <td><input class="form-control form-control-sm text-end" value="2"></td>
+              <td><input class="form-control form-control-sm text-end" value="0"></td>
+              <td><select class="form-select form-select-sm"><option>Défectueux</option><option>Pas neuf</option><option>Surplus</option><option>Non conforme mais acceptable</option><option>Conforme</option></select></td>
+              <td class="num text-warning fw-bold">2</td><td class="num text-danger fw-bold">2</td>
+            </tr>
+            <tr>
+              <td>Sucre blanc (kg)<div class="small text-muted">BC-2026-0005</div></td><td class="num">5 000</td>
+              <td><input class="form-control form-control-sm text-end" value="5000"></td>
+              <td><input class="form-control form-control-sm text-end" value="5000"></td>
+              <td><input class="form-control form-control-sm text-end" value="4000"></td>
+              <td><input class="form-control form-control-sm text-end" value="0"></td>
+              <td><input class="form-control form-control-sm text-end" value="1000"></td>
+              <td><select class="form-select form-select-sm"><option>Non conforme mais acceptable (sucre roux)</option></select>
+                <div class="input-group input-group-sm mt-1"><span class="input-group-text">Échéance remplacement</span><input type="date" class="form-control" value="2027-01-05"></div></td>
+              <td class="num text-warning fw-bold">1 000</td><td class="num">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-light">Enregistrer brouillon</button>
+      <a href="detail.html" class="btn btn-primary"><i class="bi bi-check2-circle"></i> Valider la réception</a>
+    </div>
+    </form>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

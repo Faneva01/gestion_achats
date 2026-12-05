@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seuils & niveaux de validation — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="config-seuils" data-menu="config-seuils">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Paramétrage</li><li class="breadcrumb-item">Seuils</li></ol></nav>
+        <h1>Seuils & niveaux de validation</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header d-flex justify-content-between">Validation budgétaire (Finance) <button class="btn btn-sm btn-outline-primary"><i class="bi bi-plus"></i></button></div>
+        <table class="table mb-0">
+          <thead><tr><th class="num">Montant min</th><th class="num">Montant max</th><th>Rôle validateur</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td class="num">100 000</td><td><select class="form-select form-select-sm"><option selected>Chef comptable</option><option>Direction Financière</option></select></td><td class="actions"><button class="btn btn-sm btn-link text-danger"><i class="bi bi-trash"></i></button></td></tr>
+            <tr><td class="num">100 001</td><td class="num">∞</td><td><select class="form-select form-select-sm"><option>Chef comptable</option><option selected>Direction Financière</option></select></td><td class="actions"><button class="btn btn-sm btn-link text-danger"><i class="bi bi-trash"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+      <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header d-flex justify-content-between">Approbation hiérarchique (achat) <button class="btn btn-sm btn-outline-primary"><i class="bi bi-plus"></i></button></div>
+        <table class="table mb-0">
+          <thead><tr><th>Niveau</th><th class="num">Jusqu'à</th><th>Rôle</th><th>Cumulatif</th></tr></thead>
+          <tbody>
+            <tr><td>N1</td><td class="num">1 000 000</td><td>Directeur de la direction demandeuse</td><td><input type="checkbox" class="form-check-input" checked></td></tr>
+            <tr><td>N2</td><td class="num">5 000 000</td><td>Direction Financière</td><td><input type="checkbox" class="form-check-input" checked></td></tr>
+            <tr><td>N3</td><td class="num">∞</td><td>Direction Générale</td><td><input type="checkbox" class="form-check-input" checked></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+      <div class="col-lg-6"><div class="card">
+        <div class="card-header">Autres règles</div>
+        <div class="card-body row g-3">
+          <div class="col-md-6"><label class="form-label">Nb minimum de pro-formas</label><input type="number" class="form-control" value="3"></div>
+          <div class="col-md-6"><label class="form-label">Tolérance écart prix (%)</label><input type="number" class="form-control" value="2"></div>
+          <div class="col-md-6"><label class="form-label">Tolérance écart quantité</label><input type="number" class="form-control" value="0"></div>
+          <div class="col-md-6"><label class="form-label">Taux TVA par défaut (%)</label><input type="number" class="form-control" value="20"></div>
+          <div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" checked id="sod"><label class="form-check-label" for="sod">Interdire que le créateur approuve son propre document</label></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="text-end mt-3"><button class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer</button></div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

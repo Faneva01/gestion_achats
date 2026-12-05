@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapprochement à trois pièces — FA-INF-1203 — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="facture-rapprochement" data-menu="facture-rapprochement">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Facturation</li><li class="breadcrumb-item">Rapprochement</li></ol></nav>
+        <h1>Rapprochement à trois pièces — FA-INF-1203</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-x-octagon fs-4"></i>
+      <div><b>Facture bloquée</b> — écart de quantité hors tolérance : 2 flash disk facturés mais non acceptés.
+      Montant payable proposé : <b>288 000 Ar TTC</b> au lieu de 348 000 Ar.</div></div>
+
+    <div class="card mb-3">
+      <div class="card-header">Contrôle BC ↔ BR (accepté) ↔ Facture, ligne par ligne</div>
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead><tr><th>Produit</th><th class="num">Qté BC</th><th class="num">Qté acceptée (BR)</th><th class="num">Déjà facturé</th><th class="num">Qté facturée</th><th class="num">PU BC</th><th class="num">PU facture</th><th>Résultat</th><th class="num">Qté payable</th></tr></thead>
+          <tbody>
+            <tr class="match-ko"><td>Flash disk 32 Go</td><td class="num">10</td><td class="num">8</td><td class="num">0</td><td class="num">10</td><td class="num">25 000</td><td class="num">25 000</td><td><i class="bi bi-x-circle text-danger"></i> Qté facturée &gt; acceptée (+2)</td><td class="num fw-bold">8</td></tr>
+            <tr class="match-ok"><td>Câble USB-C</td><td class="num">5</td><td class="num">5</td><td class="num">0</td><td class="num">5</td><td class="num">8 000</td><td class="num">8 000</td><td><i class="bi bi-check-circle text-success"></i> Conforme</td><td class="num fw-bold">5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer small text-muted">Tolérances configurées : écart prix ± 2 %, écart quantité 0. Hors seuil ⇒ facture bloquée.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Décision (Finance)</div>
+      <div class="card-body row g-3">
+        <div class="col-md-4"><label class="form-label">Action</label>
+          <select class="form-select"><option>Payer uniquement les quantités acceptées</option><option>Autoriser une exception motivée</option><option>Rejeter la facture (demander avoir)</option></select></div>
+        <div class="col-md-8"><label class="form-label required">Motif</label><input class="form-control"></div>
+        <div class="col-12 text-end"><button class="btn btn-outline-danger" data-roles="RESP_ACHAT"><i class="bi bi-megaphone"></i> Réclamer au fournisseur</button> <button class="btn btn-primary" data-roles="CHEF_COMPTABLE,DIRECTION_FINANCIERE">Valider la décision</button></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

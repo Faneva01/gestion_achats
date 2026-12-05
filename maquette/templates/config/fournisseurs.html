@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fournisseurs — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="config-fournisseurs" data-menu="config-fournisseurs">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Paramétrage</li><li class="breadcrumb-item">Fournisseurs</li></ol></nav>
+        <h1>Fournisseurs</h1>
+      </div>
+      <div class="actions"><button class="btn btn-primary"><i class="bi bi-plus"></i> Nouveau fournisseur</button></div>
+    </div>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Code</th><th>Raison sociale</th><th>NIF / STAT</th><th>Email</th><th>Téléphone</th><th>Catégories</th><th class="num">Délai paiement habituel</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>F-001</td><td>SOMACOU</td><td>3000123456</td><td>achat@somacou.mg</td><td>034 00 000 01</td><td>Matière première</td><td class="num">30 j</td><td><span class="badge badge-status st-valide">ACTIF</span></td><td class="actions"><button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button></td></tr>
+            <tr><td>F-002</td><td>SIRAMA</td><td>3000654321</td><td>vente@sirama.mg</td><td>034 00 000 02</td><td>Matière première</td><td class="num">45 j</td><td><span class="badge badge-status st-valide">ACTIF</span></td><td class="actions"><button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button></td></tr>
+            <tr><td>F-003</td><td>INFOSTORE</td><td>3000111222</td><td>contact@infostore.mg</td><td>034 00 000 03</td><td>Informatique</td><td class="num">30 j</td><td><span class="badge badge-status st-valide">ACTIF</span></td><td class="actions"><button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>

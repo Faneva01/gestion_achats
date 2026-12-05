@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparaison des fournisseurs — DA-2026-0010 — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="achat-comparaison" data-menu="achat-comparaison">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Service Achat</li><li class="breadcrumb-item">Comparaison</li></ol></nav>
+        <h1>Comparaison des fournisseurs — DA-2026-0010</h1>
+      </div>
+      <div class="actions"></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">Critères de priorité <span class="text-muted small fw-normal">(cocher et ordonner : le 1er critère départage d'abord)</span></div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3"><label class="form-label">Priorité 1</label>
+            <select class="form-select crit"><option value="prix">Prix (marge — Finance)</option><option value="livraison">Délai de livraison (disponibilité — Demandeur)</option><option value="paiement">Délai de paiement</option><option value="qualite">Qualité</option></select></div>
+          <div class="col-md-3"><label class="form-label">Priorité 2</label>
+            <select class="form-select crit"><option value="">—</option><option value="prix">Prix</option><option value="livraison" selected>Délai de livraison</option><option value="paiement">Délai de paiement</option><option value="qualite">Qualité</option></select></div>
+          <div class="col-md-3"><label class="form-label">Priorité 3</label>
+            <select class="form-select crit"><option value="">—</option><option value="prix">Prix</option><option value="livraison">Délai de livraison</option><option value="paiement" selected>Délai de paiement</option><option value="qualite">Qualité</option></select></div>
+          <div class="col-md-3"><button class="btn btn-primary w-100" id="btnComparer"><i class="bi bi-sort-down"></i> Classer</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3" id="offres"></div>
+
+    <div class="card mt-3">
+      <div class="card-header">Choix du fournisseur</div>
+      <div class="card-body row g-3">
+        <div class="col-md-4"><label class="form-label required">Fournisseur retenu</label><select class="form-select" id="choix"></select></div>
+        <div class="col-md-8"><label class="form-label">Justification du choix</label><input class="form-control" placeholder="ex. même prix, livraison plus rapide et paiement plus extensible"></div>
+        <div class="col-12 text-end"><a href="../direction/validation.html" class="btn btn-success" data-roles="RESP_ACHAT"><i class="bi bi-send-check"></i> Envoyer en approbation DG</a></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+<script>
+  // Données d'exemple (seront fournies par le serveur)
+  const offres = [
+    { nom: "A — SOMACOU",   pu: 3500, qte: 5000, livraison: 10, paiement: 30, qualite: 4 },
+    { nom: "B — SIRAMA",    pu: 3500, qte: 5000, livraison: 7,  paiement: 45, qualite: 4 },
+    { nom: "C — DISTRIMAD", pu: 3325, qte: 5000, livraison: 21, paiement: 15, qualite: 3 },
+  ];
+  // sens : -1 = plus petit meilleur, +1 = plus grand meilleur
+  const criteres = {
+    prix:      { label: "Prix",               get: o => o.pu * o.qte, sens: -1, fmt: v => v.toLocaleString("fr-FR") + " Ar" },
+    livraison: { label: "Délai de livraison", get: o => o.livraison,  sens: -1, fmt: v => v + " j" },
+    paiement:  { label: "Délai de paiement",  get: o => o.paiement,   sens: +1, fmt: v => v + " j" },
+    qualite:   { label: "Niveau de qualité",            get: o => o.qualite,    sens: +1, fmt: v => v + "/5" },
+  };
+
+  function classer() {
+    const ordre = [...document.querySelectorAll(".crit")].map(s => s.value).filter((v, i, a) => v && a.indexOf(v) === i);
+    const tri = [...offres].sort((a, b) => {
+      for (const c of ordre) {
+        const d = (criteres[c].get(a) - criteres[c].get(b)) * criteres[c].sens;
+        if (d !== 0) return -d;
+      }
+      return 0;
+    });
+    const html = tri.map((o, i) => {
+      const pros = [], cons = [];
+      for (const [k, c] of Object.entries(criteres)) {
+        const vals = offres.map(c.get), v = c.get(o);
+        const best = c.sens < 0 ? Math.min(...vals) : Math.max(...vals);
+        const worst = c.sens < 0 ? Math.max(...vals) : Math.min(...vals);
+        if (v === best && best !== worst) pros.push(`Meilleur ${c.label.toLowerCase()} (${c.fmt(v)})`);
+        if (v === worst && best !== worst) {
+          const ecart = k === "prix" ? ` (+${(v - best).toLocaleString("fr-FR")} Ar sur le total)` : "";
+          cons.push(`Moins bon ${c.label.toLowerCase()} (${c.fmt(v)})${ecart}`);
+        }
+      }
+      const total = o.pu * o.qte;
+      return `<div class="col-md-4"><div class="card supplier-card h-100 ${i === 0 ? "best" : ""}">
+        <div class="card-header d-flex align-items-center gap-2"><span class="rank">${i + 1}</span>${o.nom}
+          ${i === 0 ? '<span class="badge bg-success ms-auto">Recommandé</span>' : ""}</div>
+        <div class="card-body">
+          <table class="table table-sm mb-3">
+            <tr><td>PU HT</td><td class="num">${o.pu.toLocaleString("fr-FR")} Ar</td></tr>
+            <tr><td>Total HT</td><td class="num fw-bold">${total.toLocaleString("fr-FR")} Ar</td></tr>
+            <tr><td>TTC (20 %)</td><td class="num">${(total * 1.2).toLocaleString("fr-FR")} Ar</td></tr>
+            <tr><td>Livraison</td><td class="num">${o.livraison} j</td></tr>
+            <tr><td>Paiement</td><td class="num">${o.paiement} j</td></tr>
+            <tr><td>Qualité</td><td class="num">${o.qualite}/5</td></tr>
+          </table>
+          <div class="small fw-semibold text-success">Avantages</div>
+          <ul class="pros small">${pros.map(p => `<li>${p}</li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
+          <div class="small fw-semibold text-danger">Inconvénients</div>
+          <ul class="cons small mb-0">${cons.map(p => `<li>${p}</li>`).join("") || "<li class='text-muted'>—</li>"}</ul>
+        </div></div></div>`;
+    }).join("");
+    document.getElementById("offres").innerHTML = html;
+    document.getElementById("choix").innerHTML = tri.map(o => `<option>${o.nom}</option>`).join("");
+  }
+  document.getElementById("btnComparer").addEventListener("click", classer);
+  classer();
+</script>
+</body>
+</html>

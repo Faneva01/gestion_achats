@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demandes d'achat — Gestion Achats</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+</head>
+<body data-root="../" data-page="demande-liste" data-menu="demande-liste">
+<div class="ga-main">
+  <header class="ga-topbar"></header>
+  <main class="ga-content">
+    <div class="page-header">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item">Demandes d'achat</li><li class="breadcrumb-item">Liste</li></ol></nav>
+        <h1>Demandes d'achat</h1>
+      </div>
+      <div class="actions"><a href="formulaire.html" class="btn btn-primary"><i class="bi bi-plus"></i> Nouvelle DA</a></div>
+    </div>
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><a class="nav-link active" href="#">Mes demandes</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">Ma direction</a></li>
+      <li class="nav-item" data-roles="RESP_ACHAT,CHEF_COMPTABLE,DIRECTION_FINANCIERE,DIRECTION_GENERALE"><a class="nav-link" href="#">Toutes les directions</a></li>
+    </ul>
+    <div class="card mb-3"><div class="card-body">
+      <form class="row g-2">
+        <div class="col-md-3"><input class="form-control" placeholder="Réf. ou objet…"></div>
+        <div class="col-md-3"><select class="form-select"><option>Tous les statuts</option><option>BROUILLON</option><option>SOUMIS</option>
+          <option>VALIDÉ FINANCE</option><option>DISPATCHÉ (stock)</option><option>EN CONSULTATION</option><option>APPROUVÉ</option><option>REJETÉ</option>
+          <option>COMMANDÉ</option><option>RÉCEPTIONNÉ</option><option>TERMINÉ</option></select></div>
+        <div class="col-md-3"><select class="form-select"><option>Toutes les directions</option><option>Direction IT</option><option>Direction Production</option><option>Direction Achats (matières)</option><option>Direction Financière</option></select></div>
+        <div class="col-md-3"><button type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-funnel"></i> Filtrer</button></div>
+      </form>
+    </div></div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Réf.</th><th>Date</th><th>Direction</th><th>Type</th><th>Objet</th><th class="num">Montant estimé</th><th>Date souhaitée</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>DA-2026-0012</td><td>05/12/2026</td><td>Direction IT</td><td>Hors matière</td><td>Flash disk 32 Go ×10</td><td class="num">250 000</td><td>20/12/2026</td><td><span class="badge badge-status st-soumis">SOUMIS</span></td><td class="actions"><a href="detail.html" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td></tr>
+            <tr><td>DA-2026-0011</td><td>04/12/2026</td><td>Direction Administrative</td><td>Hors matière</td><td>Stylos ×100</td><td class="num">60 000</td><td>10/12/2026</td><td><span class="badge badge-status st-valide">VALIDÉ FINANCE</span></td><td class="actions"><a href="detail.html" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td></tr>
+            <tr><td>DA-2026-0010</td><td>02/12/2026</td><td>Direction Achats</td><td>Matière première</td><td>Sucre blanc 5 T</td><td class="num">17 500 000</td><td>15/01/2027</td><td><span class="badge badge-status st-attente">EN CONSULTATION</span></td><td class="actions"><a href="detail.html" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td></tr>
+            <tr><td>DA-2026-0009</td><td>01/12/2026</td><td>Direction Production</td><td>Hors matière</td><td>Gants ×50</td><td class="num">75 000</td><td>05/12/2026</td><td><span class="badge badge-status st-termine">DISPATCHÉ / CLOS</span></td><td class="actions"><a href="detail.html" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td></tr>
+            <tr><td>DA-2026-0007</td><td>28/11/2026</td><td>Direction IT</td><td>Hors matière</td><td>Écran 24"</td><td class="num">3 000 000</td><td>—</td><td><span class="badge badge-status st-rejete">REJETÉ</span></td><td class="actions"><a href="detail.html" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td></tr>
+            <tr><td>DA-2026-0006</td><td>27/11/2026</td><td>Direction IT</td><td>Hors matière</td><td>Clavier ×5</td><td class="num">150 000</td><td>—</td><td><span class="badge badge-status st-brouillon">BROUILLON</span></td><td class="actions"><a href="formulaire.html" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../static/js/layout.js"></script>
+
+</body>
+</html>
