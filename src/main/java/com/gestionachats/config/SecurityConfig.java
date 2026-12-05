@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .requestMatchers("/finance/**").hasAnyRole(DF, COMPTABLE)
                 .requestMatchers("/achat/**").hasRole(ACHAT)
                 .requestMatchers("/approbations/**").hasAnyRole(DIRECTEUR, DF, DG)
-                .requestMatchers("/commandes/nouvelle/**").hasRole(ACHAT)
+                .requestMatchers("/commandes/nouvelle/**", "/commandes/*/cloturer").hasRole(ACHAT)
                 .requestMatchers("/commandes/**").hasAnyRole(ACHAT, MAGASIN, DG)
                 .requestMatchers("/receptions/**", "/stock/**").hasAnyRole(ACHAT, MAGASIN)
                 .requestMatchers("/reclamations/**").hasRole(ACHAT)

@@ -64,8 +64,39 @@
             <div class="col-md-2"><button class="btn btn-primary w-100">Valider</button></div>
         </form>
     </div>
-    <div class="card" th:if="${facture.motifDecision != null}">
+    <div class="card mb-3" th:if="${facture.motifDecision != null}">
         <div class="card-body small"><b>Motif de la décision :</b> <span th:text="${facture.motifDecision}"></span></div>
+    </div>
+
+    <div class="card" th:if="${facture.montantAPayer != null}">
+        <div class="card-header">
+            <span>Paiements</span>
+            <span class="small" th:text="'Payé ' + ${@fmt.montant(facture.montantPaye())} + ' / ' + ${@fmt.montant(facture.montantAPayer)} + ' Ar — reste ' + ${@fmt.montant(facture.resteAPayer())} + ' Ar'"></span>
+        </div>
+        <div class="table-responsive" th:if="${!facture.paiements.isEmpty()}">
+            <table class="table">
+                <thead><tr><th>Date</th><th>Mode</th><th>Référence</th><th>Saisi par</th><th class="num">Montant</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${facture.paiements}">
+                    <td th:text="${@fmt.date(p.date)}"></td>
+                    <td th:text="${p.mode}"></td>
+                    <td th:text="${p.reference}"></td>
+                    <td th:text="${p.auteur != null} ? ${p.auteur.nom} : ''"></td>
+                    <td class="num" th:text="${@fmt.montant(p.montant)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <form class="card-body row g-3 align-items-end" th:if="${facture.estPayable() and utilisateur.aUnDesRoles('DIRECTION_FINANCIERE', 'CHEF_COMPTABLE')}"
+              th:action="@{/factures/{id}/paiement(id=${facture.id})}" method="post">
+            <div class="col-md-3"><label class="form-label required">Date</label><input type="date" class="form-control" name="date" th:value="${#temporals.createToday()}" required></div>
+            <div class="col-md-2"><label class="form-label required">Mode</label>
+                <select class="form-select" name="mode"><option>Virement</option><option>Chèque</option><option>Espèces</option></select>
+            </div>
+            <div class="col-md-3"><label class="form-label required">Montant</label><input type="number" step="0.01" min="0.01" class="form-control" name="montant" th:value="${facture.resteAPayer()}" required></div>
+            <div class="col-md-2"><label class="form-label">Référence</label><input class="form-control" name="reference"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100"><i class="bi bi-cash"></i> Payer</button></div>
+        </form>
     </div>
 </div>
 </body>

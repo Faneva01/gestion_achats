@@ -8,6 +8,9 @@ import com.gestionachats.service.CommandeService;
 import com.gestionachats.service.FactureService;
 import com.gestionachats.service.ParametreService;
 import com.gestionachats.service.UtilisateurConnecte;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,6 +68,16 @@ public class FactureController {
         model.addAttribute("tolerance", parametreService.tolerancePrixPourcent());
         model.addAttribute("decisions", DecisionFacture.values());
         return "facture/rapprochement";
+    }
+
+    @PostMapping("/{id}/paiement")
+    public String payer(@PathVariable Long id, @RequestParam BigDecimal montant,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                        @RequestParam(required = false) String mode, @RequestParam(required = false) String reference,
+                        RedirectAttributes redirect) {
+        factureService.payer(id, montant, date, mode, reference, utilisateurConnecte.get());
+        redirect.addFlashAttribute("succes", "Paiement enregistré.");
+        return "redirect:/factures/" + id;
     }
 
     @PostMapping("/{id}/decision")

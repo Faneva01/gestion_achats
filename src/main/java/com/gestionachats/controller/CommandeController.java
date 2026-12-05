@@ -2,6 +2,7 @@ package com.gestionachats.controller;
 
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.service.CommandeService;
+import com.gestionachats.service.FactureService;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -18,9 +19,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CommandeController {
 
     private final CommandeService commandeService;
+    private final FactureService factureService;
 
-    public CommandeController(CommandeService commandeService) {
+    public CommandeController(CommandeService commandeService, FactureService factureService) {
         this.commandeService = commandeService;
+        this.factureService = factureService;
     }
 
     @GetMapping
@@ -50,7 +53,17 @@ public class CommandeController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
-        model.addAttribute("commande", commandeService.trouver(id));
+        BonCommande commande = commandeService.trouver(id);
+        model.addAttribute("commande", commande);
+        model.addAttribute("factures", factureService.facturesDe(commande));
+        model.addAttribute("peutEtreCloturee", factureService.peutEtreCloturee(commande));
         return "commande/detail";
+    }
+
+    @PostMapping("/{id}/cloturer")
+    public String cloturer(@PathVariable Long id, RedirectAttributes redirect) {
+        factureService.cloturer(id);
+        redirect.addFlashAttribute("succes", "Commande clôturée : la demande d’achat est terminée.");
+        return "redirect:/commandes/" + id;
     }
 }

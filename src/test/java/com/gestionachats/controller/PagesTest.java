@@ -110,7 +110,13 @@ class PagesTest {
         BonCommande commande = scenario.commande("P-002", 10, "15000");
         scenario.receptionner(commande, "BL-1", 8, 2, 0);
         Facture bloquee = scenario.facturer(commande, "FA-1", 10, "15000");
-        afficher("/factures", "/factures/" + bloquee.getId());
+        BonCommande autre = scenario.commande("P-003", 50, "30000");
+        scenario.receptionner(autre, "BL-2", 50, 0, 0);
+        Facture aPayer = scenario.facturer(autre, "FA-2", 50, "30000");
+        mockMvc.perform(post("/factures/" + aPayer.getId() + "/paiement").with(csrf())
+                        .param("montant", "500000").param("mode", "Virement"))
+                .andExpect(status().is3xxRedirection());
+        afficher("/factures", "/factures/" + bloquee.getId(), "/factures/" + aPayer.getId(), "/espace/finance");
     }
 
     @Test

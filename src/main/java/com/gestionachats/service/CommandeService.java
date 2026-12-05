@@ -91,4 +91,10 @@ public class CommandeService {
             auditService.enregistrer(action, commande.getNumero(), ancien, nouveau, null);
         }
     }
+
+    @Transactional
+    public void cloturer(BonCommande commande) {
+        changerStatut(commande, StatutCommande.CLOTURE, "CLOTURE_BC");
+        demandeService.changerStatut(commande.getDemande(), StatutDemande.TERMINEE, "CLOTURE_DA", commande.getNumero());
+    }
 }

@@ -295,4 +295,27 @@ class ProcessusAchatTest {
         assertThat(facture.getStatut()).isEqualTo(StatutFacture.A_PAYER);
         assertThat(facture.getMontantAPayer()).isEqualByComparingTo("144000");
     }
+
+    @Test
+    void lesPaiementsPartielsSoldentLaFactureEtPermettentLaCloture() {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 10, 0, 0);
+        Facture facture = scenario.facturer(commande, "FA-1", 10, "15000");
+        BigDecimal consommeAvant = budgetService.budgetActuel(commande.getDemande().getDirection()).getMontantConsomme();
+
+        assertThat(factureService.peutEtreCloturee(commande)).isFalse();
+        factureService.payer(facture.getId(), new BigDecimal("100000"), null, "Virement", "VIR-1", utilisateur("hery@societe.mg"));
+        assertThat(facture.getStatut()).isEqualTo(StatutFacture.PARTIELLEMENT_PAYEE);
+        assertThatThrownBy(() -> factureService.payer(facture.getId(), new BigDecimal("999999"), null, "Virement", null, utilisateur("hery@societe.mg")))
+                .isInstanceOf(RegleMetierException.class);
+
+        factureService.payer(facture.getId(), facture.resteAPayer(), null, "Chèque", "CHQ-2", utilisateur("hery@societe.mg"));
+        assertThat(facture.getStatut()).isEqualTo(StatutFacture.SOLDEE);
+        assertThat(budgetService.budgetActuel(commande.getDemande().getDirection()).getMontantConsomme())
+                .isEqualByComparingTo(consommeAvant.add(new BigDecimal("180000")));
+
+        factureService.cloturer(commande.getId());
+        assertThat(commande.getStatut()).isEqualTo(StatutCommande.CLOTURE);
+        assertThat(commande.getDemande().getStatut()).isEqualTo(StatutDemande.TERMINEE);
+    }
 }
