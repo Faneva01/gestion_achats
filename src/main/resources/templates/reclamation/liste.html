@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Réclamations', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item">Réclamations</li></ol></nav>
+            <h1>Réclamations fournisseurs</h1>
+        </div>
+    </div>
+    <div class="alert alert-secondary small"><i class="bi bi-info-circle"></i> Pour déclarer une réclamation, ouvrez le bon de commande et utilisez le bouton de la ligne concernée.</div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Date</th><th>BC</th><th>Fournisseur</th><th>Produit</th><th>Motif</th><th class="num">Qté</th><th>Auteur</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${reclamations}">
+                    <td th:text="${@fmt.dateHeure(r.date)}"></td>
+                    <td th:text="${r.ligneCommande.bonCommande.numero}"></td>
+                    <td th:text="${r.ligneCommande.bonCommande.fournisseur.nom}"></td>
+                    <td th:text="${r.ligneCommande.produit.designation}"></td>
+                    <td th:text="${r.motif}"></td>
+                    <td class="num" th:text="${r.quantite}"></td>
+                    <td th:text="${r.auteur.nom}"></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/reclamations/{id}(id=${r.id})}"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                <tr th:if="${reclamations.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">Aucune réclamation.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

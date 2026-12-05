@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Réclamation fournisseur', ~{::#contenu})}">
+<body>
+<div id="contenu" th:with="ligne=${reclamation.ligneCommande}">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Commande</li><li class="breadcrumb-item"><a th:href="@{/reclamations}">Réclamations</a></li><li class="breadcrumb-item">Nouvelle</li></ol></nav>
+            <h1 th:text="'Réclamation — ' + ${ligne.bonCommande.numero}"></h1>
+        </div>
+    </div>
+
+    <form th:action="@{/reclamations/nouvelle/{c}/{l}(c=${commandeId}, l=${ligneId})}" th:object="${reclamation}" method="post">
+        <div class="card mb-3">
+            <div class="card-header">Ce qui a été reçu</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Produit</th><th class="num">Commandé</th><th class="num">Reçu</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th class="num">Reste à livrer</th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td th:text="${ligne.produit.designation}"></td>
+                        <td class="num" th:text="${@fmt.nombre(ligne.quantite)}"></td>
+                        <td class="num" th:text="${@fmt.nombre(ligne.quantiteRecue)}"></td>
+                        <td class="num" th:text="${@fmt.nombre(ligne.quantiteRefusee)}"></td>
+                        <td class="num" th:text="${@fmt.nombre(ligne.quantiteQuarantaine)}"></td>
+                        <td class="num" th:text="${@fmt.nombre(ligne.resteALivrer())}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Message au fournisseur</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6"><label class="form-label">Destinataire</label><input type="email" class="form-control" th:field="*{destinataire}"></div>
+                <div class="col-md-6"><label class="form-label">Objet</label><input class="form-control" th:field="*{objet}"></div>
+                <div class="col-md-6"><label class="form-label">Motif</label>
+                    <select class="form-select" th:field="*{motif}">
+                        <option th:each="m : ${ {'Défectueux', 'Pas neuf', 'Surplus', 'Manquant', 'Non conforme à la commande'} }" th:value="${m}" th:text="${m}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6"><label class="form-label">Quantité concernée</label><input type="number" min="0" class="form-control" th:field="*{quantite}"></div>
+                <div class="col-12"><label class="form-label required">Message</label><textarea class="form-control" rows="8" th:field="*{message}" required></textarea></div>
+                <div class="col-12"><label class="form-label">Commentaire interne</label><textarea class="form-control" rows="2" th:field="*{commentaire}"></textarea></div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/commandes/{id}(id=${commandeId})}" class="btn btn-light">Annuler</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-envelope"></i> Enregistrer et envoyer par mail</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
