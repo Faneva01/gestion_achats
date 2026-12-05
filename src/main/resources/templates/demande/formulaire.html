@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/page :: page('Demande d’achat', ~{::#contenu})}">
+<body>
+<div id="contenu">
+    <div class="page-header">
+        <div>
+            <nav><ol class="breadcrumb"><li class="breadcrumb-item">Demandes d'achat</li><li class="breadcrumb-item" th:text="${form.id == null} ? 'Nouvelle' : 'Modifier'"></li></ol></nav>
+            <h1 th:text="${form.id == null} ? 'Nouvelle demande d’achat' : 'Modifier la demande'"></h1>
+        </div>
+    </div>
+
+    <form th:action="@{/demandes}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="card mb-3">
+            <div class="card-header">Informations générales</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Direction demandeuse</label>
+                    <input class="form-control" th:value="${utilisateur.direction.nom}" readonly>
+                    <div class="form-text">Toute direction peut exprimer un besoin.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label required">Type d'achat</label>
+                    <select class="form-select" th:field="*{type}">
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t.libelle}"></option>
+                    </select>
+                    <div class="form-text">Matière première : réservé à la Direction Achats.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date souhaitée</label>
+                    <input type="date" class="form-control" th:field="*{dateSouhaitee}">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label required">Justification du besoin</label>
+                    <textarea class="form-control" rows="2" th:field="*{justification}" required></textarea>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" th:field="*{urgent}">
+                        <label class="form-check-label" th:for="${#ids.prev('urgent')}">Urgent (délai de livraison prioritaire)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Lignes de la demande <span class="text-muted small fw-normal">les lignes vides sont ignorées</span></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th style="width: 45%">Produit</th><th class="num">Quantité</th><th class="num">Prix unitaire estimé (Ar)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="ligne, i : *{lignes}">
+                        <td>
+                            <select class="form-select form-select-sm" th:field="*{lignes[__${i.index}__].produitId}">
+                                <option value="">— Choisir un produit —</option>
+                                <option th:each="p : ${produits}" th:value="${p.id}" th:text="${p.designation} + ' (' + ${p.unite} + ')'"></option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="1" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantite}"></td>
+                        <td><input type="number" min="0" step="0.01" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].prixEstime}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/demandes}" class="btn btn-light">Annuler</a>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-save"></i> Enregistrer en brouillon</button>
+            <button type="submit" name="soumettre" value="true" class="btn btn-primary"><i class="bi bi-send"></i> Soumettre</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
