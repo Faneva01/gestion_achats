@@ -1,34 +1,25 @@
-GUIDE DE LANCEMENT — Gestion des Achats
-=======================================
+GUIDE DE LANCEMENT (Ubuntu) — Gestion des Achats
+================================================
 
-Prérequis : Java 21, PostgreSQL, Git. Maven est inclus dans le projet (./mvnw).
+1. Installer les prérequis (une seule fois)
+   sudo apt install openjdk-21-jdk postgresql git
 
-1. Récupérer le code
+2. Récupérer le code
    git clone https://github.com/Faneva01/gestion_achats.git
    cd gestion_achats
    git checkout dev
 
-2. Créer la base (une seule fois)
-   Linux   : sudo -u postgres psql -f database/init.sql
-   Windows : psql -U postgres -f database/init.sql   (ou exécuter le script dans pgAdmin)
-   Les tables sont créées automatiquement au premier lancement.
+3. Créer la base (une seule fois)
+   sudo -u postgres psql -f database/init.sql
 
-3. Lancer l'application
-   Linux   : ./mvnw spring-boot:run
-   Windows : mvnw.cmd spring-boot:run
-   Puis ouvrir http://localhost:8080
+4. Lancer
+   ./mvnw spring-boot:run
+   Ouvrir http://localhost:8080
 
-4. Se connecter
-   Les comptes sont dans comptes-demo.txt — mot de passe : 1234
-   Exemples : jean@societe.mg (responsable achat), admin@societe.mg (administrateur)
+5. Se connecter
+   Comptes dans comptes-demo.txt, mot de passe : 1234 (ex. jean@societe.mg)
 
-5. Envoi des mails (facultatif)
-   Sans cette étape l'application marche, mais les réclamations ne partent pas par mail.
+6. Mails (facultatif)
    mkdir -p ~/.gestionachats
    cp config/mail.properties.example ~/.gestionachats/mail.properties
-   Mettre l'adresse Gmail et le mot de passe d'application dans ce fichier.
-   Ce fichier est en dehors du projet : ne jamais le committer.
-
-En cas de problème
-   - Port 8080 déjà pris : ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
-   - Erreur de connexion à la base : vérifier que PostgreSQL tourne et que l'étape 2 a été faite.
+   Mettre l'adresse Gmail et le mot de passe d'application dedans. Ne jamais le committer.
