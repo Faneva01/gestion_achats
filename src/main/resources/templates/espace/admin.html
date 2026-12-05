@@ -9,7 +9,29 @@
             <h1>Mon espace — Administration</h1>
         </div>
     </div>
-    <div th:replace="~{fragments/composants :: bienvenue('Gestion des comptes, des rôles et du paramétrage.')}"></div>
+    <div th:replace="~{fragments/composants :: bienvenue('Gérez les utilisateurs, les directions, les référentiels et les paramètres.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('Utilisateurs', ${nbUtilisateurs}, '')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Directions', ${nbDirections}, '')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Fournisseurs', ${nbFournisseurs}, '')}"></div>
+    </div>
+    <div class="card">
+        <div class="card-header">Dernières actions <a class="btn btn-sm btn-outline-primary" th:href="@{/audit}">Journal complet</a></div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Document</th></tr></thead>
+                <tbody>
+                <tr th:each="j : ${journal}">
+                    <td th:text="${@fmt.dateHeure(j.date)}"></td>
+                    <td th:text="${j.utilisateur}"></td>
+                    <td th:text="${j.action}"></td>
+                    <td th:text="${j.document}"></td>
+                </tr>
+                <tr th:if="${journal.isEmpty()}"><td colspan="4" class="text-center text-muted py-3">Aucune action enregistrée.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 </body>
 </html>

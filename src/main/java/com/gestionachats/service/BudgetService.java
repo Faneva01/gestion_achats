@@ -8,6 +8,7 @@ import com.gestionachats.repository.DirectionRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,19 @@ public class BudgetService {
         return budgetRepository.findByDirectionAndAnnee(direction, annee)
                 .orElseThrow(() -> new RegleMetierException(
                         "Aucun budget " + annee + " défini pour la " + direction.getNom()));
+    }
+
+    public Optional<Budget> budgetDe(Direction direction) {
+        return budgetRepository.findByDirectionAndAnnee(direction, LocalDate.now().getYear());
+    }
+
+    public BigDecimal totalEngage() {
+        return budgetsActuels().stream().map(Budget::getMontantEngage).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public List<Budget> budgetsActuels() {
+        int annee = LocalDate.now().getYear();
+        return tous().stream().filter(budget -> budget.getAnnee() == annee).toList();
     }
 
     @Transactional

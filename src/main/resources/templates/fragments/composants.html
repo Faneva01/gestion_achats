@@ -24,6 +24,60 @@
     </div>
 </div>
 
+<div th:fragment="demandes(titre, demandes, vide)" class="card h-100">
+    <div class="card-header"><span th:text="${titre}"></span> <span class="badge bg-secondary" th:text="${demandes.size()}"></span></div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Demande</th><th>Direction</th><th class="num">Montant estimé</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${demandes}">
+                <td><a th:href="@{/demandes/{id}(id=${d.id})}" th:text="${d.reference}"></a></td>
+                <td th:text="${d.direction.nom}"></td>
+                <td class="num" th:text="${@fmt.montant(d.montantEstime())}"></td>
+                <td><span th:replace="~{fragments/composants :: statut(${d.statut})}"></span></td>
+            </tr>
+            <tr th:if="${demandes.isEmpty()}"><td colspan="4" class="text-center text-muted py-3" th:text="${vide}"></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:fragment="budget(budget)" class="card h-100">
+    <div class="card-header"><span th:text="'Budget ' + ${budget.annee} + ' — ' + ${budget.direction.nom}"></span><span class="small text-muted" th:text="${budget.pourcentageUtilise()} + ' % engagé'"></span></div>
+    <div class="card-body">
+        <div class="progress mb-3" style="height: .6rem">
+            <div class="progress-bar" th:classappend="${budget.pourcentageUtilise() > 80} ? 'bg-danger' : 'bg-success'" th:style="'width:' + ${budget.pourcentageUtilise()} + '%'"></div>
+        </div>
+        <dl class="row mb-0 small">
+            <dt class="col-6">Alloué</dt><dd class="col-6 num" th:text="${@fmt.montant(budget.montantAlloue)}"></dd>
+            <dt class="col-6">Engagé</dt><dd class="col-6 num" th:text="${@fmt.montant(budget.montantEngage)}"></dd>
+            <dt class="col-6">Consommé</dt><dd class="col-6 num" th:text="${@fmt.montant(budget.montantConsomme)}"></dd>
+            <dt class="col-6">Disponible</dt><dd class="col-6 num fw-bold" th:text="${@fmt.montant(budget.disponible())}"></dd>
+        </dl>
+    </div>
+</div>
+
+<div th:fragment="budgets(budgets)" class="card">
+    <div class="card-header">Budgets de l’année</div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Direction</th><th class="num">Alloué</th><th class="num">Engagé</th><th class="num">Consommé</th><th class="num">Disponible</th><th>Utilisation</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${budgets}">
+                <td th:text="${b.direction.nom}"></td>
+                <td class="num" th:text="${@fmt.montant(b.montantAlloue)}"></td>
+                <td class="num" th:text="${@fmt.montant(b.montantEngage)}"></td>
+                <td class="num" th:text="${@fmt.montant(b.montantConsomme)}"></td>
+                <td class="num" th:text="${@fmt.montant(b.disponible())}"></td>
+                <td style="min-width: 8rem">
+                    <div class="progress" style="height: .5rem"><div class="progress-bar" th:classappend="${b.pourcentageUtilise() > 80} ? 'bg-danger' : 'bg-success'" th:style="'width:' + ${b.pourcentageUtilise()} + '%'"></div></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
 <span th:fragment="statut(statut)" class="badge badge-status" th:classappend="${statut.css}" th:text="${statut.libelle}"></span>
 
 </body>

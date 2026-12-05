@@ -46,10 +46,10 @@
                         <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteAcceptee}"></td>
                         <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteRefusee}"></td>
                         <td><input type="number" min="0" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantiteQuarantaine}"></td>
-                        <td>
+                        <td style="min-width: 15rem">
                             <input class="form-control form-control-sm" list="motifs" placeholder="Conforme" th:field="*{lignes[__${i.index}__].motif}">
                             <div class="input-group input-group-sm mt-1">
-                                <span class="input-group-text">Échéance quarantaine</span>
+                                <span class="input-group-text">Échéance</span>
                                 <input type="date" class="form-control" th:field="*{lignes[__${i.index}__].echeanceQuarantaine}">
                             </div>
                         </td>

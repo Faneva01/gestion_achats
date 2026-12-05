@@ -9,7 +9,42 @@
             <h1>Mon espace — Magasin</h1>
         </div>
     </div>
-    <div th:replace="~{fragments/composants :: bienvenue('Réceptions, retours fournisseurs, stock et quarantaine.')}"></div>
+    <div th:replace="~{fragments/composants :: bienvenue('Réceptionnez les livraisons, gérez la quarantaine et surveillez les seuils de stock.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('Livraisons attendues', ${aReceptionner.size()}, 'text-primary')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Lots en quarantaine', ${quarantaines.size()}, 'text-warning')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Produits sous le seuil', ${sousLeSeuil.size()}, 'text-danger')}"></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Livraisons attendues</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="c : ${aReceptionner}">
+                        <span th:text="${c.numero} + ' — ' + ${c.fournisseur.nom} + ' (' + ${@fmt.date(c.dateLivraisonPrevue)} + ')'"></span>
+                        <a class="btn btn-sm btn-primary" th:href="@{/receptions/nouvelle/{id}(id=${c.id})}"><i class="bi bi-truck"></i> Réceptionner</a>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${aReceptionner.isEmpty()}">Aucune livraison attendue.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Alertes stock <a class="btn btn-sm btn-outline-primary" th:href="@{/stock/quarantaine}">Quarantaine</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between" th:each="s : ${sousLeSeuil}">
+                        <span th:text="${s.produit.designation}"></span>
+                        <span class="text-danger" th:text="${s.quantiteDisponible} + ' / seuil ' + ${s.produit.seuilMinimum}"></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between" th:each="q : ${quarantaines}">
+                        <span th:text="${q.ligneCommande.produit.designation} + ' (quarantaine)'"></span>
+                        <span class="small" th:text="'échéance ' + ${@fmt.date(q.dateEcheance)}"></span>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${sousLeSeuil.isEmpty() and quarantaines.isEmpty()}">Aucune alerte.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

@@ -9,7 +9,13 @@
             <h1>Mon espace</h1>
         </div>
     </div>
-    <div th:replace="~{fragments/composants :: bienvenue('Exprimez les besoins de votre direction et suivez vos demandes d’achat.')}"></div>
+    <div th:replace="~{fragments/composants :: bienvenue('Exprimez vos besoins et suivez vos demandes d’achat jusqu’à leur livraison.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('Mes demandes', ${nbDemandes}, '')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('En cours', ${nbEnCours}, 'text-primary')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Brouillons', ${nbBrouillons}, 'text-secondary')}"></div>
+    </div>
+    <div th:replace="~{fragments/composants :: demandes('Mes dernières demandes', ${mesDemandes}, 'Vous n’avez encore aucune demande.')}"></div>
 </div>
 </body>
 </html>

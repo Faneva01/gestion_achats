@@ -34,6 +34,10 @@ public class StockService {
         return mouvementRepository.findTop200ByOrderByDateDesc();
     }
 
+    public List<Stock> sousLeSeuil() {
+        return etat().stream().filter(Stock::sousLeSeuil).toList();
+    }
+
     public int disponible(Produit produit) {
         return stockRepository.findByProduit(produit).map(Stock::getQuantiteDisponible).orElse(0);
     }

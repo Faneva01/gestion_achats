@@ -28,6 +28,12 @@ public class ApprobationService {
                 .toList();
     }
 
+    public List<DemandeAchat> aApprouverPar(Utilisateur utilisateur) {
+        return demandeService.parStatut(StatutDemande.EN_APPROBATION).stream()
+                .filter(demande -> peutApprouver(demande, utilisateur))
+                .toList();
+    }
+
     public int prochainNiveau(DemandeAchat demande) {
         return demande.getNiveauValide() + 1;
     }

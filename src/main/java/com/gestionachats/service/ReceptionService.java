@@ -57,6 +57,10 @@ public class ReceptionService {
         return quarantaineRepository.findAllByOrderByEtatAscDateEcheanceAsc();
     }
 
+    public List<Quarantaine> quarantainesEnCours() {
+        return quarantaines().stream().filter(Quarantaine::estEnCours).toList();
+    }
+
     public ReceptionForm nouveauFormulaire(BonCommande commande) {
         verifierAReceptionner(commande);
         ReceptionForm form = new ReceptionForm();

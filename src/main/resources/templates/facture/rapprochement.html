@@ -64,7 +64,7 @@
             <div class="col-md-2"><button class="btn btn-primary w-100">Valider</button></div>
         </form>
     </div>
-    <div class="card mb-3" th:if="${facture.motifDecision != null}">
+    <div class="card mb-3" th:if="${facture.motifDecision != null and !facture.motifDecision.isBlank()}">
         <div class="card-body small"><b>Motif de la décision :</b> <span th:text="${facture.motifDecision}"></span></div>
     </div>
 
@@ -91,7 +91,7 @@
               th:action="@{/factures/{id}/paiement(id=${facture.id})}" method="post">
             <div class="col-md-3"><label class="form-label required">Date</label><input type="date" class="form-control" name="date" th:value="${#temporals.createToday()}" required></div>
             <div class="col-md-2"><label class="form-label required">Mode</label>
-                <select class="form-select" name="mode"><option>Virement</option><option>Chèque</option><option>Espèces</option></select>
+                <select class="form-select" name="mode"><option value="Virement">Virement</option><option value="Chèque">Chèque</option><option value="Espèces">Espèces</option></select>
             </div>
             <div class="col-md-3"><label class="form-label required">Montant</label><input type="number" step="0.01" min="0.01" class="form-control" name="montant" th:value="${facture.resteAPayer()}" required></div>
             <div class="col-md-2"><label class="form-label">Référence</label><input class="form-control" name="reference"></div>
