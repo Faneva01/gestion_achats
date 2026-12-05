@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="bienvenue(texte)" class="card welcome mb-4">
+    <div class="card-body">
+        <div>
+            <div class="h5 mb-1" th:text="'Bonjour ' + ${utilisateur.nom}"></div>
+            <div class="text-muted small" th:text="${texte}"></div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/demandes}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-check"></i> Mes demandes</a>
+            <a th:href="@{/demandes/nouvelle}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nouvelle demande d'achat</a>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="kpi(libelle, valeur, couleur)" class="col-md-3">
+    <div class="card kpi h-100">
+        <div class="card-body">
+            <div class="label" th:text="${libelle}"></div>
+            <div class="value" th:classappend="${couleur}" th:text="${valeur}"></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
