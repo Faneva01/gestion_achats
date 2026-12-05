@@ -48,6 +48,11 @@ public class DemandeService {
         };
     }
 
+    public List<DemandeAchat> enCours(List<DemandeAchat> demandes) {
+        List<StatutDemande> finis = List.of(StatutDemande.TERMINEE, StatutDemande.DISPATCHEE, StatutDemande.REJETEE);
+        return demandes.stream().filter(demande -> !finis.contains(demande.getStatut())).toList();
+    }
+
     public List<DemandeAchat> parStatut(StatutDemande statut) {
         return demandeRepository.findByStatutOrderByDateCreationAsc(statut);
     }

@@ -9,7 +9,47 @@
             <h1>Mon espace — Finance</h1>
         </div>
     </div>
-    <div th:replace="~{fragments/composants :: bienvenue('Contrôle budgétaire avant engagement, rapprochement des factures et règlements.')}"></div>
+    <div th:replace="~{fragments/composants :: bienvenue('Validez les budgets, traitez les factures bloquées et enregistrez les paiements.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('Validations budgétaires', ${validations.size()}, 'text-warning')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Factures bloquées', ${facturesBloquees.size()}, 'text-danger')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Factures à payer', ${facturesAPayer.size()}, 'text-primary')}"></div>
+        <th:block th:with="valeur=${@fmt.montant(montantAPayer)}">
+            <div th:replace="~{fragments/composants :: kpi('Montant à payer (Ar)', ${valeur}, '')}"></div>
+        </th:block>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Validations budgétaires en attente <a class="btn btn-sm btn-outline-primary" th:href="@{/finance/validations}">Traiter</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between" th:each="v : ${validations}">
+                        <a th:href="@{/demandes/{id}(id=${v.demande().id})}" th:text="${v.demande().reference} + ' — ' + ${v.demande().direction.nom}"></a>
+                        <span class="num" th:text="${@fmt.montant(v.demande().montantEstime())} + ' Ar'"></span>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${validations.isEmpty()}">Rien à valider.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Factures à traiter <a class="btn btn-sm btn-outline-primary" th:href="@{/factures}">Toutes les factures</a></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="f : ${facturesBloquees}">
+                        <a th:href="@{/factures/{id}(id=${f.id})}" th:text="${f.numero} + ' — ' + ${f.fournisseur.nom}"></a>
+                        <span th:replace="~{fragments/composants :: statut(${f.statut})}"></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="f : ${facturesAPayer}">
+                        <a th:href="@{/factures/{id}(id=${f.id})}" th:text="${f.numero} + ' — ' + ${f.fournisseur.nom}"></a>
+                        <span class="num" th:text="${@fmt.montant(f.resteAPayer())} + ' Ar'"></span>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${facturesBloquees.isEmpty() and facturesAPayer.isEmpty()}">Aucune facture en attente.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="mb-3" th:if="${!aApprouver.isEmpty()}"><div th:replace="~{fragments/composants :: demandes('Approbations (N2) en attente', ${aApprouver}, '')}"></div></div>
+    <div th:replace="~{fragments/composants :: budgets(${budgets})}"></div>
 </div>
 </body>
 </html>

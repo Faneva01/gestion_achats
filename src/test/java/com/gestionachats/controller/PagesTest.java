@@ -2,6 +2,7 @@ package com.gestionachats.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,9 @@ class PagesTest {
 
     @Autowired
     private Scenario scenario;
+
+    @Autowired
+    private UserDetailsService utilisateurs;
 
     private void afficher(String... urls) throws Exception {
         for (String url : urls) {
@@ -125,5 +130,24 @@ class PagesTest {
         BonCommande commande = scenario.commande("P-002", 10, "15000");
         scenario.receptionner(commande, "BL-1", 10, 0, 0);
         afficher("/factures", "/factures/nouvelle/" + commande.getId());
+    }
+
+    @Test
+    void tableauxDeBordAvecDonnees() throws Exception {
+        BonCommande commande = scenario.commande("P-002", 10, "15000");
+        scenario.receptionner(commande, "BL-1", 6, 1, 3);
+        scenario.facturer(commande, "FA-1", 7, "15000");
+        scenario.demandeEnApprobation("P-005", 2, "900000");
+        scenario.demandeSoumise("paul@societe.mg", "P-001", 10, "25000");
+
+        String[][] espaces = {
+                {"paul@societe.mg", "/espace/utilisateur"}, {"fara@societe.mg", "/espace/direction"},
+                {"lalao@societe.mg", "/espace/finance"}, {"hery@societe.mg", "/espace/finance"},
+                {"jean@societe.mg", "/espace/achat"}, {"tiana@societe.mg", "/espace/magasin"},
+                {"mamy@societe.mg", "/espace/direction-generale"}, {"admin@societe.mg", "/espace/admin"}};
+        for (String[] espace : espaces) {
+            mockMvc.perform(get(espace[1]).with(user(utilisateurs.loadUserByUsername(espace[0]))))
+                    .andExpect(status().isOk());
+        }
     }
 }

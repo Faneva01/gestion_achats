@@ -10,6 +10,31 @@
         </div>
     </div>
     <div th:replace="~{fragments/composants :: bienvenue('Traitez les demandes validées, consultez les fournisseurs, commandez et réceptionnez.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('DA à traiter', ${aTraiter.size()}, 'text-warning')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Consultations ouvertes', ${consultations.size()}, 'text-primary')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('DA à commander', ${aCommander.size()}, 'text-success')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('BC à facturer', ${aFacturer.size()}, '')}"></div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6"><div th:replace="~{fragments/composants :: demandes('Demandes validées à traiter', ${aTraiter}, 'Aucune demande à traiter.')}"></div></div>
+        <div class="col-lg-6"><div th:replace="~{fragments/composants :: demandes('Demandes approuvées à commander', ${aCommander}, 'Aucune demande à commander.')}"></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6"><div th:replace="~{fragments/composants :: demandes('Consultations en cours', ${consultations}, 'Aucune consultation en cours.')}"></div></div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Livraisons attendues <span class="badge bg-secondary" th:text="${aReceptionner.size()}"></span></div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="c : ${aReceptionner}">
+                        <a th:href="@{/commandes/{id}(id=${c.id})}" th:text="${c.numero} + ' — ' + ${c.fournisseur.nom}"></a>
+                        <span class="small text-muted" th:text="'prévue le ' + ${@fmt.date(c.dateLivraisonPrevue)}"></span>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${aReceptionner.isEmpty()}">Aucune livraison attendue.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

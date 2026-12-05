@@ -9,7 +9,17 @@
             <h1>Mon espace — Direction Générale</h1>
         </div>
     </div>
-    <div th:replace="~{fragments/composants :: bienvenue('Approbations finales, suivi global des achats et contrôle.')}"></div>
+    <div th:replace="~{fragments/composants :: bienvenue('Vue d’ensemble : approbations N3, engagements budgétaires et suivi des achats.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('Demandes en approbation', ${enApprobation.size()}, 'text-warning')}"></div>
+        <th:block th:with="valeur=${@fmt.montant(totalEngage)}">
+            <div th:replace="~{fragments/composants :: kpi('Budget engagé (Ar)', ${valeur}, 'text-primary')}"></div>
+        </th:block>
+        <div th:replace="~{fragments/composants :: kpi('Commandes en cours', ${commandesEnCours}, '')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Factures bloquées', ${facturesBloquees}, 'text-danger')}"></div>
+    </div>
+    <div class="mb-3"><div th:replace="~{fragments/composants :: demandes('Demandes en approbation', ${enApprobation}, 'Aucune demande en approbation.')}"></div></div>
+    <div th:replace="~{fragments/composants :: budgets(${budgets})}"></div>
 </div>
 </body>
 </html>

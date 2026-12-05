@@ -6,10 +6,23 @@
     <div class="page-header">
         <div>
             <nav><ol class="breadcrumb"><li class="breadcrumb-item">Accueil</li></ol></nav>
-            <h1>Mon espace — Directeur</h1>
+            <h1>Mon espace — <span th:text="${utilisateur.direction.nom}"></span></h1>
         </div>
     </div>
     <div th:replace="~{fragments/composants :: bienvenue('Votre direction exprime ses besoins ; vous validez ses demandes au niveau N1.')}"></div>
+    <div class="row g-3 mb-4">
+        <div th:replace="~{fragments/composants :: kpi('À approuver (N1)', ${aApprouver.size()}, 'text-warning')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('DA de la direction en cours', ${demandesDirection.size()}, 'text-primary')}"></div>
+        <div th:replace="~{fragments/composants :: kpi('Mes demandes', ${nbDemandes}, '')}"></div>
+        <th:block th:with="valeur=${budget != null} ? ${@fmt.montant(budget.disponible())} : '—'">
+            <div th:replace="~{fragments/composants :: kpi('Budget disponible', ${valeur}, 'text-success')}"></div>
+        </th:block>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8"><div th:replace="~{fragments/composants :: demandes('Demandes à approuver', ${aApprouver}, 'Aucune demande en attente de votre validation.')}"></div></div>
+        <div class="col-lg-4" th:if="${budget != null}"><div th:replace="~{fragments/composants :: budget(${budget})}"></div></div>
+    </div>
+    <div th:replace="~{fragments/composants :: demandes('Demandes de la direction en cours', ${demandesDirection}, 'Aucune demande en cours.')}"></div>
 </div>
 </body>
 </html>
