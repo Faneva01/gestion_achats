@@ -55,13 +55,13 @@
 </header>
 
 <div th:fragment="messages">
-    <div class="alert alert-success alert-dismissible fade show" role="status" th:if="${succes != null}">
-        <span th:replace="~{fragments/icones :: icon('check-circle')}"></span> <span th:text="${succes}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer le message"></button>
+    <div class="alert alert-success" role="status" th:if="${succes != null}">
+        <span th:replace="~{fragments/icones :: icon('check-circle')}"></span> <span class="alerte-texte" th:text="${succes}"></span>
+        <button type="button" class="alerte-fermer" data-fermer-alerte aria-label="Fermer le message"><span th:replace="~{fragments/icones :: icon('x')}"></span></button>
     </div>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erreur != null}">
-        <span th:replace="~{fragments/icones :: icon('alert-triangle')}"></span> <span th:text="${erreur}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer le message"></button>
+    <div class="alert alert-danger" role="alert" th:if="${erreur != null}">
+        <span th:replace="~{fragments/icones :: icon('alert-triangle')}"></span> <span class="alerte-texte" th:text="${erreur}"></span>
+        <button type="button" class="alerte-fermer" data-fermer-alerte aria-label="Fermer le message"><span th:replace="~{fragments/icones :: icon('x')}"></span></button>
     </div>
 </div>
 
@@ -90,6 +90,15 @@
                 voile.addEventListener("click", fermer);
                 document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
             }
+            document.addEventListener("click", (e) => {
+                const boutonFermer = e.target.closest("[data-fermer-alerte]");
+                if (!boutonFermer) return;
+                const alerte = boutonFermer.closest(".alert");
+                if (!alerte) return;
+                boutonFermer.disabled = true;
+                alerte.classList.add("alerte-fermeture");
+                setTimeout(() => alerte.remove(), 180);
+            });
             document.querySelectorAll("form").forEach((formulaire) => {
                 if ((formulaire.getAttribute("method") || "get").toLowerCase() !== "post") return;
                 formulaire.addEventListener("submit", () => {

@@ -260,8 +260,6 @@ h1, h2, h3, h4, h5, h6 {
 .bg-secondary { background: #eef1f5 !important; color: #42536a !important; }
 .bg-light { background: var(--ga-surface-soft) !important; color: var(--ga-ink) !important; }
 .badge { font-weight: 600; border-radius: 999px; }
-.btn-close { opacity: .55; }
-.btn-close:hover { opacity: 1; }
 
 /* ---------- Layout ---------- */
 .ga-sidebar {
@@ -645,11 +643,25 @@ textarea.form-control { min-height: 100px; resize: vertical; }
   border-width: 1px;
   padding: .8rem 1rem;
   font-weight: 500;
-  display: flex; align-items: center; gap: .6rem;
+  display: flex; align-items: flex-start; gap: .6rem;
 }
+.alert > .ui-icon { margin-top: 1px; }
 .alert-success { background: var(--ga-green-soft); border-color: #b9dcc9; color: var(--ga-green-text); }
 .alert-danger { background: var(--ga-red-soft); border-color: #f0bcc2; color: var(--ga-red-text); }
-.alert .btn-close { margin-left: auto; }
+/* Fermeture des alertes : bouton en flux façon référence (plus de btn-close Bootstrap) */
+.alerte-fermer {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; flex-shrink: 0;
+  margin-left: auto;
+  border: 0; border-radius: 7px;
+  background: transparent; color: currentColor;
+  opacity: .65; cursor: pointer;
+  transition: background-color .18s ease, opacity .18s ease;
+}
+.alerte-fermer:hover { background: rgba(0, 0, 0, .06); opacity: 1; }
+.alerte-fermer .ui-icon { width: 16px; height: 16px; vertical-align: 0; }
+.alerte-texte { flex: 1; }
+.alerte-fermeture { opacity: 0; transition: opacity .18s ease; }
 
 /* ---------- Statuts (badges pill, jamais la couleur seule : libellé texte) ---------- */
 .badge-status { border-radius: 999px; font-weight: 600; font-size: .75rem; padding: .32em .85em; }
