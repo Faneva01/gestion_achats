@@ -280,7 +280,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .ga-sidebar .brand .bi { font-size: 1.35rem; color: var(--ga-sidebar-active-bar); }
 .ga-sidebar .role-chip {
-  margin: .85rem 1rem 0;
+  margin: .85rem 1rem;
   padding: .5rem .75rem;
   border-radius: 10px;
   font-size: .82rem;
