@@ -35,6 +35,7 @@
     }
 
     function retirer(ligne) {
+        if (window.fermerSelects) window.fermerSelects();
         if (lignes().length > 1) {
             ligne.remove();
         } else {

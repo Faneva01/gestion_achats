@@ -622,8 +622,7 @@ textarea.form-control { min-height: 100px; resize: vertical; }
 .custom-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custom-select__value.is-placeholder { color: var(--ga-ink-muted); }
 .custom-select__list {
-  position: absolute; z-index: 1060;
-  top: calc(100% + 5px); left: 0; right: 0;
+  position: fixed; z-index: 1060;
   max-height: 260px; margin: 0; padding: 5px; overflow-y: auto;
   border: 1px solid var(--ga-border); border-radius: var(--ga-radius);
   background: #fff; box-shadow: var(--ga-shadow-lg); list-style: none; text-align: left;
@@ -637,8 +636,7 @@ textarea.form-control { min-height: 100px; resize: vertical; }
 .custom-select__option.is-selected { background: var(--ga-primary-light); color: var(--ga-primary-dark); font-weight: 600; }
 .custom-select__option[aria-disabled="true"] { color: var(--ga-ink-muted); cursor: not-allowed; }
 .custom-select--sm .custom-select__button { min-height: 36px; padding: 6px 11px; font-size: 13px; }
-/* Près du bas de l'écran, la liste s'ouvre vers le haut plutôt que d'être masquée */
-.custom-select--up .custom-select__list { top: auto; bottom: calc(100% + 5px); }
+/* L'ouverture vers le haut est calculée en JS (positionnement fixed du portail) */
 .table .custom-select { min-width: 9rem; }
 
 /* ---------- Flash / alertes ---------- */
