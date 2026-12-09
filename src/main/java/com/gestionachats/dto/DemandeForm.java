@@ -9,9 +9,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 public class DemandeForm {
 
-    public static final int NOMBRE_LIGNES = 5;
-
     private Long id;
+    private Long directionId;
     private TypeAchat type = TypeAchat.HORS_MATIERE;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateSouhaitee;
@@ -63,10 +62,19 @@ public class DemandeForm {
         }
     }
 
-    public void completerLignesVides() {
-        while (lignes.size() < NOMBRE_LIGNES) {
+    /** Au moins une ligne affichée : les lignes supplémentaires s'ajoutent côté interface. */
+    public void completerAuMoinsUneLigne() {
+        if (lignes.isEmpty()) {
             lignes.add(new LigneForm());
         }
+    }
+
+    public Long getDirectionId() {
+        return directionId;
+    }
+
+    public void setDirectionId(Long directionId) {
+        this.directionId = directionId;
     }
 
     public Long getId() {

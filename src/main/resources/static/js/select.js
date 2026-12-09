@@ -69,6 +69,9 @@
                 ouvert.querySelector(".custom-select__list").hidden = true;
                 ouvert.querySelector(".custom-select__button").setAttribute("aria-expanded", "false");
             }
+            // Près du bas du viewport, ouvrir vers le haut pour ne jamais masquer les options
+            const rect = wrapper.getBoundingClientRect();
+            wrapper.classList.toggle("custom-select--up", rect.bottom + 270 > window.innerHeight && rect.top > 270);
             liste.hidden = false;
             bouton.setAttribute("aria-expanded", "true");
             ouvert = wrapper;
@@ -112,6 +115,8 @@
     }
 
     document.querySelectorAll("select.form-select").forEach(enrichir);
+    // Réutilisé par les lignes dynamiques (clones de lignes non encore enrichis)
+    window.enrichirSelects = (racine) => racine.querySelectorAll("select.form-select").forEach(enrichir);
     document.addEventListener("click", (e) => {
         if (ouvert && !ouvert.contains(e.target)) {
             ouvert.querySelector(".custom-select__list").hidden = true;

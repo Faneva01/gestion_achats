@@ -16,8 +16,11 @@
             <div class="card-header">Informations générales</div>
             <div class="card-body row g-3">
                 <div class="col-md-4">
-                    <label class="form-label">Direction demandeuse</label>
-                    <input class="form-control" th:value="${utilisateur.direction.nom}" readonly>
+                    <label class="form-label required" for="directionId">Direction demandeuse</label>
+                    <select class="form-select" id="directionId" th:field="*{directionId}" required>
+                        <option value="">— Choisir la direction —</option>
+                        <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nom}"></option>
+                    </select>
                     <div class="form-text">Toute direction peut exprimer un besoin.</div>
                 </div>
                 <div class="col-md-4">
@@ -45,12 +48,17 @@
         </div>
 
         <div class="card mb-3">
-            <div class="card-header">Lignes de la demande <span class="text-muted small fw-normal">les lignes vides sont ignorées</span></div>
+            <div class="card-header">
+                <span>Lignes de la demande <span class="text-muted small fw-normal">les lignes vides sont ignorées</span></span>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="ajouterLigne">
+                    <span th:replace="~{fragments/icones :: icon('plus')}"></span> Ajouter une ligne
+                </button>
+            </div>
             <div class="table-responsive">
                 <table class="table">
-                    <thead><tr><th style="width: 45%">Produit</th><th class="num">Quantité</th><th class="num">Prix unitaire estimé (Ar)</th></tr></thead>
-                    <tbody>
-                    <tr th:each="ligne, i : *{lignes}">
+                    <thead><tr><th style="width: 45%">Produit</th><th class="num">Quantité</th><th class="num">Prix unitaire estimé (Ar)</th><th><span class="visually-hidden">Action</span></th></tr></thead>
+                    <tbody id="lignesCorps">
+                    <tr th:each="ligne, i : *{lignes}" class="ligne-row">
                         <td>
                             <select class="form-select form-select-sm" th:field="*{lignes[__${i.index}__].produitId}">
                                 <option value="">— Choisir un produit —</option>
@@ -59,6 +67,11 @@
                         </td>
                         <td><input type="number" min="1" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].quantite}"></td>
                         <td><input type="number" min="0" step="0.01" class="form-control form-control-sm text-end" th:field="*{lignes[__${i.index}__].prixEstime}"></td>
+                        <td class="actions">
+                            <button type="button" class="btn btn-light btn-sm btn-retirer-ligne" aria-label="Retirer la ligne" title="Retirer la ligne">
+                                <span th:replace="~{fragments/icones :: icon('trash')}"></span>
+                            </button>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
@@ -71,6 +84,26 @@
             <button type="submit" name="soumettre" value="true" class="btn btn-primary">Soumettre</button>
         </div>
     </form>
+
+    <!-- Modèle d'une ligne vierge : cloné par lignes.js, index remplacé (__INDEX__) puis renuméroté -->
+    <template id="modeleLigne">
+        <tr class="ligne-row">
+            <td>
+                <select class="form-select form-select-sm" name="lignes[__INDEX__].produitId" id="lignes__INDEX__.produitId">
+                    <option value="">— Choisir un produit —</option>
+                    <option th:each="p : ${produits}" th:value="${p.id}" th:text="${p.designation} + ' (' + ${p.unite} + ')'"></option>
+                </select>
+            </td>
+            <td><input type="number" min="1" class="form-control form-control-sm text-end" name="lignes[__INDEX__].quantite" id="lignes__INDEX__.quantite" value=""></td>
+            <td><input type="number" min="0" step="0.01" class="form-control form-control-sm text-end" name="lignes[__INDEX__].prixEstime" id="lignes__INDEX__.prixEstime" value=""></td>
+            <td class="actions">
+                <button type="button" class="btn btn-light btn-sm btn-retirer-ligne" aria-label="Retirer la ligne" title="Retirer la ligne">
+                    <span th:replace="~{fragments/icones :: icon('trash')}"></span>
+                </button>
+            </td>
+        </tr>
+    </template>
+    <script th:src="@{/js/lignes.js}"></script>
 </div>
 </body>
 </html>

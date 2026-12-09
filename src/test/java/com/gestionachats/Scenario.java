@@ -72,6 +72,7 @@ public class Scenario {
 
     public DemandeAchat demandeSoumise(String email, String codeProduit, int quantite, String prix) {
         DemandeForm form = new DemandeForm();
+        form.setDirectionId(utilisateur(email).getDirection().getId());
         form.setType(produit(codeProduit).getType());
         form.setJustification("Besoin de test");
         form.getLignes().add(new LigneForm(produit(codeProduit).getId(), quantite, new BigDecimal(prix)));

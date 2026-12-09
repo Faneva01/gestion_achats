@@ -5,13 +5,18 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import com.gestionachats.dto.DemandeForm;
 import com.gestionachats.model.DemandeAchat;
 import com.gestionachats.model.StatutDemande;
 import com.gestionachats.repository.DemandeAchatRepository;
+import com.gestionachats.repository.DirectionRepository;
 import com.gestionachats.repository.ProduitRepository;
 import java.util.List;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +39,14 @@ class DemandeControllerTest {
     @Autowired
     private ProduitRepository produitRepository;
 
+    @Autowired
+    private DirectionRepository directionRepository;
+
+    private String idDirection(String code) {
+        return directionRepository.findAllByOrderByNomAsc().stream()
+                .filter(d -> d.getCode().equals(code)).findFirst().orElseThrow().getId().toString();
+    }
+
     @Test
     @WithUserDetails("paul@societe.mg")
     void unUtilisateurCreeEtSoumetUneDemande() throws Exception {
@@ -41,6 +54,7 @@ class DemandeControllerTest {
 
         mockMvc.perform(get("/demandes/nouvelle")).andExpect(status().isOk());
         mockMvc.perform(post("/demandes").with(csrf())
+                        .param("directionId", idDirection("IT"))
                         .param("type", "HORS_MATIERE")
                         .param("justification", "Sauvegardes")
                         .param("lignes[0].produitId", produitId.toString())
@@ -65,12 +79,16 @@ class DemandeControllerTest {
     void seuleLaDirectionAchatsDemandeDesMatieresPremieres() throws Exception {
         Long produitId = produitRepository.findAll().get(0).getId();
         mockMvc.perform(post("/demandes").with(csrf())
-                        .header("Referer", "/demandes/nouvelle")
+                        .param("directionId", idDirection("IT"))
                         .param("type", "MATIERE_PREMIERE")
                         .param("justification", "Test")
                         .param("lignes[0].produitId", produitId.toString())
                         .param("lignes[0].quantite", "1"))
-                .andExpect(flash().attributeExists("erreur"));
+                .andExpect(status().isOk())
+                .andExpect(view().name("demande/formulaire"))
+                .andExpect(model().attributeExists("erreur"))
+                .andExpect(model().attribute("form", Matchers.hasProperty("justification", Matchers.is("Test"))))
+                .andExpect(model().attribute("form", Matchers.hasProperty("lignes", Matchers.hasSize(1))));
     }
 
     @Test

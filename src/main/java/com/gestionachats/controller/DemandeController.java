@@ -1,10 +1,12 @@
 package com.gestionachats.controller;
 
 import com.gestionachats.dto.DemandeForm;
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.DemandeAchat;
 import com.gestionachats.model.StatutDemande;
 import com.gestionachats.model.TypeAchat;
 import com.gestionachats.model.Utilisateur;
+import com.gestionachats.repository.DirectionRepository;
 import com.gestionachats.repository.ProduitRepository;
 import com.gestionachats.service.AuditService;
 import com.gestionachats.service.ConsultationService;
@@ -26,15 +28,18 @@ public class DemandeController {
 
     private final DemandeService demandeService;
     private final ProduitRepository produitRepository;
+    private final DirectionRepository directionRepository;
     private final AuditService auditService;
     private final ConsultationService consultationService;
     private final UtilisateurConnecte utilisateurConnecte;
 
     public DemandeController(DemandeService demandeService, ProduitRepository produitRepository,
+                             DirectionRepository directionRepository,
                              AuditService auditService, ConsultationService consultationService,
                              UtilisateurConnecte utilisateurConnecte) {
         this.demandeService = demandeService;
         this.produitRepository = produitRepository;
+        this.directionRepository = directionRepository;
         this.auditService = auditService;
         this.consultationService = consultationService;
         this.utilisateurConnecte = utilisateurConnecte;
@@ -51,7 +56,9 @@ public class DemandeController {
 
     @GetMapping("/nouvelle")
     public String nouvelle(Model model) {
-        return afficherFormulaire(demandeService.formulaire(null), model);
+        DemandeForm form = demandeService.formulaire(null);
+        form.setDirectionId(utilisateurConnecte.get().getDirection().getId());
+        return afficherFormulaire(form, model);
     }
 
     @GetMapping("/{id}/modifier")
@@ -62,8 +69,16 @@ public class DemandeController {
     @PostMapping
     public String enregistrer(@ModelAttribute("form") DemandeForm form,
                               @RequestParam(defaultValue = "false") boolean soumettre,
-                              RedirectAttributes redirect) {
-        DemandeAchat demande = demandeService.enregistrer(form, soumettre, utilisateurConnecte.get());
+                              RedirectAttributes redirect, Model model) {
+        DemandeAchat demande;
+        try {
+            demande = demandeService.enregistrer(form, soumettre, utilisateurConnecte.get());
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : on réaffiche le formulaire rempli plutôt que de perdre la saisie
+            form.completerAuMoinsUneLigne();
+            model.addAttribute("erreur", e.getMessage());
+            return afficherFormulaire(form, model);
+        }
         redirect.addFlashAttribute("succes", "Demande " + demande.getReference()
                 + (soumettre ? " soumise à la validation budgétaire." : " enregistrée en brouillon."));
         return "redirect:/demandes/" + demande.getId();
@@ -97,6 +112,7 @@ public class DemandeController {
     private String afficherFormulaire(DemandeForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("produits", produitRepository.findAllByOrderByDesignationAsc());
+        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
         model.addAttribute("types", TypeAchat.values());
         return "demande/formulaire";
     }

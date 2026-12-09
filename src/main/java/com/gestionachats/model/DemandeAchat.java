@@ -113,6 +113,10 @@ public class DemandeAchat {
         return direction;
     }
 
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+    }
+
     public TypeAchat getType() {
         return type;
     }

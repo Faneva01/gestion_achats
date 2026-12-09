@@ -11,6 +11,7 @@ import com.gestionachats.model.StatutDemande;
 import com.gestionachats.model.TypeAchat;
 import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.DemandeAchatRepository;
+import com.gestionachats.repository.DirectionRepository;
 import com.gestionachats.repository.ProduitRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,12 +24,14 @@ public class DemandeService {
 
     private final DemandeAchatRepository demandeRepository;
     private final ProduitRepository produitRepository;
+    private final DirectionRepository directionRepository;
     private final AuditService auditService;
 
     public DemandeService(DemandeAchatRepository demandeRepository, ProduitRepository produitRepository,
-                          AuditService auditService) {
+                          DirectionRepository directionRepository, AuditService auditService) {
         this.demandeRepository = demandeRepository;
         this.produitRepository = produitRepository;
+        this.directionRepository = directionRepository;
         this.auditService = auditService;
     }
 
@@ -73,6 +76,7 @@ public class DemandeService {
         DemandeForm form = new DemandeForm();
         if (demande != null) {
             form.setId(demande.getId());
+            form.setDirectionId(demande.getDirection().getId());
             form.setType(demande.getType());
             form.setDateSouhaitee(demande.getDateSouhaitee());
             form.setJustification(demande.getJustification());
@@ -81,7 +85,7 @@ public class DemandeService {
                 form.getLignes().add(new LigneForm(ligne.getProduit().getId(), ligne.getQuantite(), ligne.getPrixEstime()));
             }
         }
-        form.completerLignesVides();
+        form.completerAuMoinsUneLigne();
         return form;
     }
 
@@ -99,6 +103,8 @@ public class DemandeService {
             demande.getLignes().clear();
         }
 
+        demande.setDirection(directionRepository.findById(form.getDirectionId())
+                .orElseThrow(() -> new RegleMetierException("Direction demandeuse introuvable")));
         demande.setType(form.getType());
         demande.setDateSouhaitee(form.getDateSouhaitee());
         demande.setJustification(form.getJustification());
@@ -164,6 +170,9 @@ public class DemandeService {
     }
 
     private void verifierFormulaire(DemandeForm form, Utilisateur utilisateur) {
+        if (form.getDirectionId() == null) {
+            throw new RegleMetierException("Choisissez la direction demandeuse");
+        }
         if (form.getLignes().stream().noneMatch(LigneForm::estRemplie)) {
             throw new RegleMetierException("Ajoutez au moins une ligne (produit et quantité)");
         }

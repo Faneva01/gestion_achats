@@ -87,6 +87,7 @@ class ProcessusAchatTest {
 
     private DemandeAchat demandeSoumise(String email, String codeProduit, int quantite, String prix) {
         DemandeForm form = new DemandeForm();
+        form.setDirectionId(utilisateur(email).getDirection().getId());
         form.setType(TypeAchat.HORS_MATIERE);
         form.setJustification("Test");
         form.getLignes().add(new LigneForm(produit(codeProduit).getId(), quantite, new BigDecimal(prix)));
