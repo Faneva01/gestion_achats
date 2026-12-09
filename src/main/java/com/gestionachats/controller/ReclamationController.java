@@ -1,5 +1,6 @@
 package com.gestionachats.controller;
 
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.Reclamation;
 import com.gestionachats.service.ReclamationService;
 import com.gestionachats.service.UtilisateurConnecte;
@@ -40,8 +41,18 @@ public class ReclamationController {
 
     @PostMapping("/nouvelle/{commandeId}/{ligneId}")
     public String enregistrer(@PathVariable Long commandeId, @PathVariable Long ligneId,
-                              @ModelAttribute Reclamation reclamation, RedirectAttributes redirect) {
-        Reclamation enregistree = reclamationService.enregistrer(commandeId, ligneId, reclamation, utilisateurConnecte.get());
+                              @ModelAttribute Reclamation reclamation, RedirectAttributes redirect, Model model) {
+        Reclamation enregistree;
+        try {
+            enregistree = reclamationService.enregistrer(commandeId, ligneId, reclamation, utilisateurConnecte.get());
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : réclamation réaffichée avec les valeurs saisies
+            model.addAttribute("erreur", e.getMessage());
+            model.addAttribute("reclamation", reclamation);
+            model.addAttribute("commandeId", commandeId);
+            model.addAttribute("ligneId", ligneId);
+            return "reclamation/formulaire";
+        }
         if (enregistree.isEnvoyee()) {
             redirect.addFlashAttribute("succes", "Réclamation enregistrée et envoyée par mail à " + enregistree.getDestinataire() + ".");
         } else {

@@ -1,6 +1,7 @@
 package com.gestionachats.controller;
 
 import com.gestionachats.dto.ProformaForm;
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.CritereComparaison;
 import com.gestionachats.model.DemandeAchat;
 import com.gestionachats.model.Proforma;
@@ -49,21 +50,32 @@ public class ConsultationController {
 
     @GetMapping("/{id}")
     public String proformas(@PathVariable Long id, Model model) {
-        DemandeAchat demande = demandeService.trouver(id);
-        model.addAttribute("demande", demande);
-        model.addAttribute("proformas", consultationService.proformas(demande));
-        model.addAttribute("form", consultationService.nouveauFormulaire(demande));
-        model.addAttribute("fournisseurs", fournisseurRepository.findByActifTrueOrderByNomAsc());
-        model.addAttribute("minimum", parametreService.nombreMinimumProformas());
-        return "achat/proformas";
+        return afficherProformas(id, consultationService.nouveauFormulaire(demandeService.trouver(id)), model);
     }
 
     @PostMapping("/{id}/proformas")
     public String enregistrerProforma(@PathVariable Long id, @ModelAttribute("form") ProformaForm form,
-                                      RedirectAttributes redirect) {
-        Proforma proforma = consultationService.enregistrer(id, form);
+                                      RedirectAttributes redirect, Model model) {
+        Proforma proforma;
+        try {
+            proforma = consultationService.enregistrer(id, form);
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : formulaire réaffiché avec les valeurs saisies
+            model.addAttribute("erreur", e.getMessage());
+            return afficherProformas(id, form, model);
+        }
         redirect.addFlashAttribute("succes", "Pro-forma de " + proforma.getFournisseur().getNom() + " enregistrée.");
         return "redirect:/achat/consultations/" + id;
+    }
+
+    private String afficherProformas(Long id, ProformaForm form, Model model) {
+        DemandeAchat demande = demandeService.trouver(id);
+        model.addAttribute("demande", demande);
+        model.addAttribute("proformas", consultationService.proformas(demande));
+        model.addAttribute("form", form);
+        model.addAttribute("fournisseurs", fournisseurRepository.findByActifTrueOrderByNomAsc());
+        model.addAttribute("minimum", parametreService.nombreMinimumProformas());
+        return "achat/proformas";
     }
 
     @PostMapping("/{id}/proformas/{proformaId}/supprimer")

@@ -135,13 +135,19 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ---------- Boutons (3 niveaux : primary / outline / danger, états complets) ---------- */
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
   min-height: 44px;
   padding: .55rem 1.1rem;
   border-radius: 10px;
   font-weight: 600;
   font-size: .92rem;
+  text-align: center;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
+.btn .ui-icon { vertical-align: 0; }
 .btn:hover { transform: translateY(-1px); }
 .btn:disabled, .btn.disabled { opacity: .6; cursor: not-allowed; transform: none; }
 .btn-sm { min-height: 40px; padding: .4rem .8rem; font-size: .85rem; }
@@ -586,7 +592,11 @@ textarea.form-control { min-height: 100px; resize: vertical; }
 .list-group-flush > .list-group-item:last-child { border-bottom: 0; }
 
 /* ---------- Select personnalisé (progressif, style référence) ---------- */
-.custom-select { position: relative; width: 100%; }
+/* z-index : la liste passe devant tout le contenu (cartes, tableaux, topbar) —
+   seuls modales/toasts éventuels, au-dessus de 1060, peuvent la recouvrir. */
+.custom-select { position: relative; width: 100%; z-index: 1; }
+.custom-select:focus-within { z-index: 1060; }
+.custom-select:has(> .custom-select__list:not([hidden])) { z-index: 1060; }
 .custom-select__native {
   position: absolute !important; width: 1px !important; height: 1px !important;
   padding: 0 !important; margin: -1px !important; overflow: hidden !important;
@@ -612,7 +622,7 @@ textarea.form-control { min-height: 100px; resize: vertical; }
 .custom-select__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custom-select__value.is-placeholder { color: var(--ga-ink-muted); }
 .custom-select__list {
-  position: absolute; z-index: 40;
+  position: absolute; z-index: 1060;
   top: calc(100% + 5px); left: 0; right: 0;
   max-height: 260px; margin: 0; padding: 5px; overflow-y: auto;
   border: 1px solid var(--ga-border); border-radius: var(--ga-radius);
@@ -627,6 +637,8 @@ textarea.form-control { min-height: 100px; resize: vertical; }
 .custom-select__option.is-selected { background: var(--ga-primary-light); color: var(--ga-primary-dark); font-weight: 600; }
 .custom-select__option[aria-disabled="true"] { color: var(--ga-ink-muted); cursor: not-allowed; }
 .custom-select--sm .custom-select__button { min-height: 36px; padding: 6px 11px; font-size: 13px; }
+/* Près du bas de l'écran, la liste s'ouvre vers le haut plutôt que d'être masquée */
+.custom-select--up .custom-select__list { top: auto; bottom: calc(100% + 5px); }
 .table .custom-select { min-width: 9rem; }
 
 /* ---------- Flash / alertes ---------- */

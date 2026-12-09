@@ -1,6 +1,7 @@
 package com.gestionachats.controller;
 
 import com.gestionachats.dto.FactureForm;
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.DecisionFacture;
 import com.gestionachats.model.Facture;
@@ -47,19 +48,29 @@ public class FactureController {
 
     @GetMapping("/nouvelle/{commandeId}")
     public String formulaire(@PathVariable Long commandeId, Model model) {
-        BonCommande commande = commandeService.trouver(commandeId);
-        model.addAttribute("commande", commande);
-        model.addAttribute("form", factureService.nouveauFormulaire(commande));
-        return "facture/saisie";
+        return afficherFormulaire(commandeId, factureService.nouveauFormulaire(commandeService.trouver(commandeId)), model);
     }
 
     @PostMapping("/nouvelle/{commandeId}")
     public String enregistrer(@PathVariable Long commandeId, @ModelAttribute("form") FactureForm form,
-                              RedirectAttributes redirect) {
-        Facture facture = factureService.enregistrer(commandeId, form);
+                              RedirectAttributes redirect, Model model) {
+        Facture facture;
+        try {
+            facture = factureService.enregistrer(commandeId, form);
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : lignes facturées saisies réaffichées
+            model.addAttribute("erreur", e.getMessage());
+            return afficherFormulaire(commandeId, form, model);
+        }
         redirect.addFlashAttribute(facture.estConforme() ? "succes" : "erreur",
                 "Facture " + facture.getNumero() + " : " + facture.getStatut().getLibelle() + ".");
         return "redirect:/factures/" + facture.getId();
+    }
+
+    private String afficherFormulaire(Long commandeId, FactureForm form, Model model) {
+        model.addAttribute("commande", commandeService.trouver(commandeId));
+        model.addAttribute("form", form);
+        return "facture/saisie";
     }
 
     @GetMapping("/{id}")

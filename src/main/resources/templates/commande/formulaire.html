@@ -22,10 +22,10 @@
                 <div class="col-md-4"><label class="form-label">DA approuvée</label><input class="form-control" th:value="${commande.demande.reference} + ' — ' + ${commande.demande.direction.nom}" readonly></div>
                 <div class="col-md-4"><label class="form-label">Fournisseur (issu du choix)</label><input class="form-control" th:value="${commande.fournisseur.nom}" readonly></div>
                 <div class="col-md-4"><label class="form-label">Pro-forma de référence</label><input class="form-control" th:value="${commande.proforma.numero}" readonly></div>
-                <div class="col-md-4"><label class="form-label required">Livraison prévue</label><input type="date" class="form-control" name="dateLivraisonPrevue" th:value="${dateParDefaut}" required></div>
+                <div class="col-md-4"><label class="form-label required">Livraison prévue</label><input type="date" class="form-control" name="dateLivraisonPrevue" th:value="${dateLivraisonPrevue != null ? dateLivraisonPrevue : dateParDefaut}" required></div>
                 <div class="col-md-4"><label class="form-label">Délai de paiement (j)</label><input class="form-control" th:value="${commande.delaiPaiement}" readonly></div>
-                <div class="col-md-4"><label class="form-label">Adresse de livraison</label><input class="form-control" name="adresseLivraison" value="Magasin central"></div>
-                <div class="col-12"><label class="form-label">Conditions particulières</label><textarea class="form-control" name="conditions" rows="2" th:text="${commande.proforma.conditions}"></textarea></div>
+                <div class="col-md-4"><label class="form-label">Adresse de livraison</label><input class="form-control" name="adresseLivraison" th:value="${adresseLivraison != null ? adresseLivraison : 'Magasin central'}"></div>
+                <div class="col-12"><label class="form-label">Conditions particulières</label><textarea class="form-control" name="conditions" rows="2" th:text="${conditions != null ? conditions : commande.proforma.conditions}"></textarea></div>
             </div>
         </div>
 

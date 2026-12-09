@@ -1,7 +1,9 @@
 package com.gestionachats.controller;
 
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.Direction;
 import com.gestionachats.model.Role;
+import com.gestionachats.model.Utilisateur;
 import com.gestionachats.repository.DirectionRepository;
 import com.gestionachats.service.UtilisateurService;
 import java.util.List;
@@ -27,11 +29,7 @@ public class AdminController {
 
     @GetMapping("/utilisateurs")
     public String utilisateurs(@RequestParam(required = false) Long id, Model model) {
-        model.addAttribute("utilisateurs", utilisateurService.tous());
-        model.addAttribute("selection", id == null ? null : utilisateurService.trouver(id));
-        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
-        model.addAttribute("roles", Role.values());
-        return "admin/utilisateurs";
+        return afficherUtilisateurs(id == null ? null : utilisateurService.trouver(id), model);
     }
 
     @PostMapping("/utilisateurs")
@@ -42,27 +40,57 @@ public class AdminController {
                                          @RequestParam Long directionId,
                                          @RequestParam(required = false) List<Role> roles,
                                          @RequestParam(defaultValue = "false") boolean actif,
-                                         RedirectAttributes redirect) {
-        utilisateurService.enregistrer(id, nom, email, motDePasse, directionId, roles, actif);
+                                         RedirectAttributes redirect, Model model) {
+        try {
+            utilisateurService.enregistrer(id, nom, email, motDePasse, directionId, roles, actif);
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée (mot de passe jamais réaffiché) : sélection reconstituée depuis la saisie
+            model.addAttribute("erreur", e.getMessage());
+            Utilisateur saisie = new Utilisateur(nom, email, "", directionRepository.findById(directionId).orElse(null),
+                    roles == null ? new Role[0] : roles.toArray(new Role[0]));
+            saisie.setId(id);
+            saisie.setActif(actif);
+            return afficherUtilisateurs(saisie, model);
+        }
         redirect.addFlashAttribute("succes", "Utilisateur « " + nom + " » enregistré.");
         return "redirect:/admin/utilisateurs";
     }
 
+    private String afficherUtilisateurs(Utilisateur selection, Model model) {
+        model.addAttribute("utilisateurs", utilisateurService.tous());
+        model.addAttribute("selection", selection);
+        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
+        model.addAttribute("roles", Role.values());
+        return "admin/utilisateurs";
+    }
+
     @GetMapping("/directions")
     public String directions(@RequestParam(required = false) Long id, Model model) {
-        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
-        model.addAttribute("selection", id == null ? null : directionRepository.findById(id).orElseThrow());
-        return "admin/directions";
+        return afficherDirections(id == null ? null : directionRepository.findById(id).orElseThrow(), model);
     }
 
     @PostMapping("/directions")
     public String enregistrerDirection(@RequestParam(required = false) Long id, @RequestParam String code,
-                                       @RequestParam String nom, RedirectAttributes redirect) {
-        Direction direction = id == null ? new Direction(code, nom) : directionRepository.findById(id).orElseThrow();
-        direction.setCode(code);
-        direction.setNom(nom);
-        directionRepository.save(direction);
+                                       @RequestParam String nom, RedirectAttributes redirect, Model model) {
+        try {
+            Direction direction = id == null ? new Direction(code, nom) : directionRepository.findById(id).orElseThrow();
+            direction.setCode(code);
+            direction.setNom(nom);
+            directionRepository.save(direction);
+        } catch (RuntimeException e) {
+            // Ressaisie conservée (ex. code déjà utilisé) : formulaire réaffiché avec la saisie
+            model.addAttribute("erreur", e.getMessage());
+            Direction saisie = new Direction(code, nom);
+            saisie.setId(id);
+            return afficherDirections(saisie, model);
+        }
         redirect.addFlashAttribute("succes", "Direction « " + nom + " » enregistrée.");
         return "redirect:/admin/directions";
+    }
+
+    private String afficherDirections(Direction selection, Model model) {
+        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
+        model.addAttribute("selection", selection);
+        return "admin/directions";
     }
 }

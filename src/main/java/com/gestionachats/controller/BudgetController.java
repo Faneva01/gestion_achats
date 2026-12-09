@@ -1,5 +1,6 @@
 package com.gestionachats.controller;
 
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.repository.DirectionRepository;
 import com.gestionachats.service.BudgetService;
 import java.math.BigDecimal;
@@ -26,17 +27,30 @@ public class BudgetController {
 
     @GetMapping
     public String liste(Model model) {
-        model.addAttribute("budgets", budgetService.tous());
-        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
-        model.addAttribute("anneeCourante", LocalDate.now().getYear());
-        return "referentiel/budgets";
+        return afficher(model, null, null, null);
     }
 
     @PostMapping
     public String enregistrer(@RequestParam Long directionId, @RequestParam int annee,
-                              @RequestParam BigDecimal montantAlloue, RedirectAttributes redirect) {
-        budgetService.enregistrer(directionId, annee, montantAlloue);
+                              @RequestParam BigDecimal montantAlloue, RedirectAttributes redirect, Model model) {
+        try {
+            budgetService.enregistrer(directionId, annee, montantAlloue);
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : valeurs réaffichées dans le formulaire
+            model.addAttribute("erreur", e.getMessage());
+            return afficher(model, directionId, annee, montantAlloue);
+        }
         redirect.addFlashAttribute("succes", "Budget enregistré.");
         return "redirect:/budgets";
+    }
+
+    private String afficher(Model model, Long directionId, Integer annee, BigDecimal montantAlloue) {
+        model.addAttribute("budgets", budgetService.tous());
+        model.addAttribute("directions", directionRepository.findAllByOrderByNomAsc());
+        model.addAttribute("anneeCourante", LocalDate.now().getYear());
+        model.addAttribute("directionId", directionId);
+        model.addAttribute("annee", annee);
+        model.addAttribute("montantAlloue", montantAlloue);
+        return "referentiel/budgets";
     }
 }

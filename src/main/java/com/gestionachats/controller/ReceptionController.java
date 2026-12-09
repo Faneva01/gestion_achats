@@ -1,6 +1,7 @@
 package com.gestionachats.controller;
 
 import com.gestionachats.dto.ReceptionForm;
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.model.Reception;
 import com.gestionachats.service.CommandeService;
@@ -39,18 +40,28 @@ public class ReceptionController {
 
     @GetMapping("/nouvelle/{commandeId}")
     public String formulaire(@PathVariable Long commandeId, Model model) {
-        BonCommande commande = commandeService.trouver(commandeId);
-        model.addAttribute("commande", commande);
-        model.addAttribute("form", receptionService.nouveauFormulaire(commande));
-        return "reception/formulaire";
+        return afficherFormulaire(commandeId, receptionService.nouveauFormulaire(commandeService.trouver(commandeId)), model);
     }
 
     @PostMapping("/nouvelle/{commandeId}")
     public String receptionner(@PathVariable Long commandeId, @ModelAttribute("form") ReceptionForm form,
-                               RedirectAttributes redirect) {
-        Reception reception = receptionService.receptionner(commandeId, form, utilisateurConnecte.get());
+                               RedirectAttributes redirect, Model model) {
+        Reception reception;
+        try {
+            reception = receptionService.receptionner(commandeId, form, utilisateurConnecte.get());
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : quantités saisies réaffichées dans le formulaire
+            model.addAttribute("erreur", e.getMessage());
+            return afficherFormulaire(commandeId, form, model);
+        }
         redirect.addFlashAttribute("succes", "Réception " + reception.getNumero() + " validée : stock mis à jour.");
         return "redirect:/receptions/" + reception.getId();
+    }
+
+    private String afficherFormulaire(Long commandeId, ReceptionForm form, Model model) {
+        model.addAttribute("commande", commandeService.trouver(commandeId));
+        model.addAttribute("form", form);
+        return "reception/formulaire";
     }
 
     @GetMapping("/{id}")

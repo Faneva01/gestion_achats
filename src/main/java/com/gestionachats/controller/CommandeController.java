@@ -1,5 +1,6 @@
 package com.gestionachats.controller;
 
+import com.gestionachats.exception.RegleMetierException;
 import com.gestionachats.model.BonCommande;
 import com.gestionachats.service.CommandeService;
 import com.gestionachats.service.FactureService;
@@ -45,8 +46,20 @@ public class CommandeController {
                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateLivraisonPrevue,
                         @RequestParam(required = false) String adresseLivraison,
                         @RequestParam(required = false) String conditions,
-                        RedirectAttributes redirect) {
-        BonCommande commande = commandeService.creer(demandeId, dateLivraisonPrevue, adresseLivraison, conditions);
+                        RedirectAttributes redirect, Model model) {
+        BonCommande commande;
+        try {
+            commande = commandeService.creer(demandeId, dateLivraisonPrevue, adresseLivraison, conditions);
+        } catch (RegleMetierException e) {
+            // Ressaisie conservée : date/adresse/conditions réaffichées telles que saisies
+            model.addAttribute("erreur", e.getMessage());
+            model.addAttribute("commande", commandeService.apercu(demandeId));
+            model.addAttribute("dateParDefaut", LocalDate.now().plusDays(7));
+            model.addAttribute("dateLivraisonPrevue", dateLivraisonPrevue);
+            model.addAttribute("adresseLivraison", adresseLivraison);
+            model.addAttribute("conditions", conditions);
+            return "commande/formulaire";
+        }
         redirect.addFlashAttribute("succes", "Bon de commande " + commande.getNumero() + " créé et budget engagé.");
         return "redirect:/commandes/" + commande.getId();
     }

@@ -42,11 +42,11 @@
                     <form th:action="@{/budgets}" method="post" class="row g-3">
                         <div class="col-12"><label class="form-label required">Direction</label>
                             <select class="form-select" name="directionId">
-                                <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nom}"></option>
+                                <option th:each="d : ${directions}" th:value="${d.id}" th:text="${d.nom}" th:selected="${directionId != null and directionId == d.id}"></option>
                             </select>
                         </div>
-                        <div class="col-md-5"><label class="form-label required">Année</label><input type="number" class="form-control" name="annee" th:value="${anneeCourante}" required></div>
-                        <div class="col-md-7"><label class="form-label required">Montant alloué (Ar)</label><input type="number" class="form-control" name="montantAlloue" min="0" required></div>
+                        <div class="col-md-5"><label class="form-label required">Année</label><input type="number" class="form-control" name="annee" th:value="${annee != null ? annee : anneeCourante}" required></div>
+                        <div class="col-md-7"><label class="form-label required">Montant alloué (Ar)</label><input type="number" class="form-control" name="montantAlloue" min="0" th:value="${montantAlloue}" required></div>
                         <div class="col-12 form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
                     </form>
                 </div>
