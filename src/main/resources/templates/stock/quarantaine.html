@@ -40,10 +40,10 @@
                     <td class="actions">
                         <th:block th:if="${q.estEnCours()}">
                             <form th:action="@{/stock/quarantaine/{id}/liberer(id=${q.id})}" method="post">
-                                <button class="btn btn-sm btn-outline-success" th:disabled="${!q.peutEtreLiberee()}" title="Possible à partir de l’échéance"><i class="bi bi-box-arrow-in-down"></i> Libérer</button>
+                                <button class="btn btn-sm btn-outline-success" th:disabled="${!q.peutEtreLiberee()}" title="Possible à partir de l’échéance">Libérer</button>
                             </form>
                             <form th:action="@{/stock/quarantaine/{id}/retourner(id=${q.id})}" method="post">
-                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-return-left"></i> Retourner</button>
+                                <button class="btn btn-sm btn-outline-danger">Retourner</button>
                             </form>
                         </th:block>
                     </td>

@@ -22,10 +22,10 @@
             </span>
             <div class="d-flex gap-2">
                 <form th:action="@{/achat/demandes/{id}/dispatcher(id=${d.id})}" method="post">
-                    <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-box-arrow-right"></i> Dispatcher le disponible</button>
+                    <button class="btn btn-sm btn-outline-success" type="submit">Dispatcher le disponible</button>
                 </form>
                 <form th:action="@{/achat/demandes/{id}/lancer-achat(id=${d.id})}" method="post">
-                    <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-cart-plus"></i> Lancer l'achat du reste</button>
+                    <button class="btn btn-sm btn-primary" type="submit">Lancer l'achat du reste</button>
                 </form>
             </div>
         </div>

@@ -23,7 +23,7 @@
                             <td th:text="${p.unite}"></td>
                             <td class="num" th:text="${@fmt.montant(p.tauxTva)}"></td>
                             <td class="num" th:text="${@fmt.nombre(p.seuilMinimum)}"></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/produits(id=${p.id})}"><i class="bi bi-pencil"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/produits(id=${p.id})}" aria-label="Modifier le produit" title="Modifier le produit"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
                         </tr>
                         </tbody>
                     </table>
@@ -48,7 +48,7 @@
                         <div class="col-md-6"><label class="form-label">Seuil minimum</label><input type="number" class="form-control" th:field="*{seuilMinimum}"></div>
                         <div class="col-12 form-actions">
                             <a th:href="@{/produits}" class="btn btn-light">Annuler</a>
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                            <button class="btn btn-primary" type="submit">Enregistrer</button>
                         </div>
                     </form>
                 </div>

@@ -19,7 +19,7 @@
                         <tr th:each="d : ${directions}">
                             <td th:text="${d.code}"></td>
                             <td th:text="${d.nom}"></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/directions(id=${d.id})}"><i class="bi bi-pencil"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/directions(id=${d.id})}" aria-label="Modifier la direction" title="Modifier la direction"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
                         </tr>
                         </tbody>
                     </table>
@@ -36,7 +36,7 @@
                         <div class="col-md-8"><label class="form-label required">Nom</label><input class="form-control" name="nom" th:value="${selection?.nom}" required></div>
                         <div class="col-12 form-actions">
                             <a th:href="@{/admin/directions}" class="btn btn-light">Annuler</a>
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                            <button class="btn btn-primary" type="submit">Enregistrer</button>
                         </div>
                     </form>
                 </div>

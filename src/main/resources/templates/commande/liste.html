@@ -41,7 +41,7 @@
                     <td class="num" th:text="${@fmt.montant(c.totalTTC())}"></td>
                     <td th:text="${@fmt.date(c.dateLivraisonPrevue)}"></td>
                     <td><span th:replace="~{fragments/composants :: statut(${c.statut})}"></span></td>
-                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/commandes/{id}(id=${c.id})}"><i class="bi bi-eye"></i></a></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/commandes/{id}(id=${c.id})}" aria-label="Voir le bon de commande" title="Voir le bon de commande"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                 </tr>
                 <tr th:if="${commandes.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">Aucun bon de commande.</td></tr>
                 </tbody>

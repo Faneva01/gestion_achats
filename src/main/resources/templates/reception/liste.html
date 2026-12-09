@@ -45,7 +45,7 @@
                         <span class="badge bg-danger" th:if="${r.numeroRetour != null}" th:text="${r.numeroRetour}"></span>
                         <span class="badge" th:if="${r.numeroResteALivrer != null}" th:classappend="${r.resteALivrerOuvert} ? 'bg-warning text-dark' : 'bg-light text-dark border'" th:text="${r.numeroResteALivrer}"></span>
                     </td>
-                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/receptions/{id}(id=${r.id})}"><i class="bi bi-eye"></i></a></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/receptions/{id}(id=${r.id})}" aria-label="Voir la réception" title="Voir la réception"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                 </tr>
                 <tr th:if="${receptions.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucune réception enregistrée.</td></tr>
                 </tbody>

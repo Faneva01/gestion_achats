@@ -29,7 +29,7 @@
                                 <span th:if="${u.roles.isEmpty()}" class="text-muted small">Demandes uniquement</span>
                             </td>
                             <td><span class="badge badge-status" th:classappend="${u.actif} ? 'st-valide' : 'st-rejete'" th:text="${u.actif} ? 'ACTIF' : 'INACTIF'"></span></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/utilisateurs(id=${u.id})}"><i class="bi bi-pencil"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/utilisateurs(id=${u.id})}" aria-label="Modifier l’utilisateur" title="Modifier l’utilisateur"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
                         </tr>
                         </tbody>
                     </table>
@@ -68,7 +68,7 @@
                         </div>
                         <div class="col-12 form-actions">
                             <a th:href="@{/admin/utilisateurs}" class="btn btn-light">Annuler</a>
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button>
+                            <button class="btn btn-primary" type="submit">Enregistrer</button>
                         </div>
                     </form>
                 </div>

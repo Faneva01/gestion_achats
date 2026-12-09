@@ -2,10 +2,12 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, contenu)">
 <head th:replace="~{fragments/layout :: head(${titre})}"></head>
 <body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
 <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<div th:replace="~{fragments/layout :: overlay}"></div>
 <div class="ga-main">
     <header th:replace="~{fragments/layout :: topbar}"></header>
-    <main class="ga-content">
+    <main class="ga-content" id="contenu" tabindex="-1">
         <div th:replace="~{fragments/layout :: messages}"></div>
         <th:block th:replace="${contenu}"></th:block>
     </main>

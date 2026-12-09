@@ -27,7 +27,7 @@
                             </td>
                             <td class="actions">
                                 <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-save"></i></button>
+                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><i class="bi bi-save" aria-hidden="true"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -53,7 +53,7 @@
                             </td>
                             <td class="actions">
                                 <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-save"></i></button>
+                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><i class="bi bi-save" aria-hidden="true"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -72,7 +72,7 @@
                             <label class="form-label" th:text="${p.libelle}"></label>
                             <input class="form-control" th:name="${p.cle}" th:value="${p.valeur}">
                         </div>
-                        <div class="col-12 form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Enregistrer</button></div>
+                        <div class="col-12 form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
                     </form>
                 </div>
             </div>

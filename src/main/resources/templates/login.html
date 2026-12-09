@@ -3,35 +3,36 @@
 <head th:replace="~{fragments/layout :: head('Connexion')}"></head>
 <body class="login-page">
 <main class="login-wrapper">
-    <section class="login-brand">
-        <div class="login-logo"><i class="bi bi-cart-check"></i></div>
+    <section class="login-brand" aria-label="Présentation">
+        <div class="login-logo" aria-hidden="true"><i class="bi bi-cart-check"></i></div>
         <h1>Gestion des Achats</h1>
         <p>De la demande d’achat jusqu’au paiement du fournisseur, chaque étape est validée et tracée.</p>
         <ul class="login-features">
-            <li><i class="bi bi-diagram-3"></i> Circuit de validation par rôle</li>
-            <li><i class="bi bi-truck"></i> Réception, stock et quarantaine</li>
-            <li><i class="bi bi-receipt-cutoff"></i> Rapprochement facture à trois pièces</li>
-            <li><i class="bi bi-shield-check"></i> Journal d’audit de toutes les actions</li>
+            <li><i class="bi bi-diagram-3" aria-hidden="true"></i> Circuit de validation par rôle</li>
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Réception, stock et quarantaine</li>
+            <li><i class="bi bi-receipt-cutoff" aria-hidden="true"></i> Rapprochement facture à trois pièces</li>
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Journal d’audit de toutes les actions</li>
         </ul>
     </section>
 
-    <section class="login-form">
+    <section class="login-form" aria-labelledby="titre-connexion">
         <div class="login-card">
-            <h2>Connexion</h2>
-            <p class="text-muted mb-4">Connectez-vous pour accéder à l’espace de votre rôle.</p>
+            <p class="eyebrow mb-2">Espace équipe</p>
+            <h2 id="titre-connexion">Connexion</h2>
+            <p class="login-subtitle">Connectez-vous pour accéder à l’espace de votre rôle.</p>
 
-            <div class="alert alert-danger d-flex align-items-center gap-2" th:if="${param.error}">
-                <i class="bi bi-exclamation-triangle"></i> Email ou mot de passe incorrect.
+            <div class="alert alert-danger" role="alert" th:if="${param.error}">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Email ou mot de passe incorrect.
             </div>
-            <div class="alert alert-success d-flex align-items-center gap-2" th:if="${param.deconnexion}">
-                <i class="bi bi-check-circle"></i> Vous êtes déconnecté.
+            <div class="alert alert-success" role="status" th:if="${param.deconnexion}">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> Vous êtes déconnecté.
             </div>
 
-            <form th:action="@{/login}" method="post">
+            <form th:action="@{/login}" method="post" id="formulaireConnexion">
                 <div class="mb-3">
                     <label class="form-label" for="email">Adresse email</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-envelope"></i></span>
                         <input class="form-control" id="email" name="email" type="email"
                                placeholder="nom@societe.mg" autocomplete="username" required autofocus>
                     </div>
@@ -39,34 +40,48 @@
                 <div class="mb-4">
                     <label class="form-label" for="password">Mot de passe</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock"></i></span>
                         <input class="form-control" id="password" name="password" type="password"
                                placeholder="Votre mot de passe" autocomplete="current-password" required>
-                        <button class="btn btn-outline-secondary" type="button" id="afficherMotDePasse" title="Afficher le mot de passe">
-                            <i class="bi bi-eye"></i>
+                        <button class="btn btn-outline-secondary" type="button" id="afficherMotDePasse"
+                                aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
-                <button class="btn btn-primary w-100 py-2" type="submit">
-                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                <button class="btn btn-primary auth-submit w-100" type="submit" id="boutonConnexion" data-loading-label="Connexion…">
+                    Se connecter
                 </button>
             </form>
 
-            <p class="small text-muted mt-4 mb-0">
-                <i class="bi bi-info-circle"></i> Mot de passe oublié ? Contactez l’administrateur.
+            <p class="login-reassurance mt-4 mb-0">
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Mot de passe oublié ? Contactez l’administrateur.
             </p>
         </div>
+        <p class="login-legal">Gestion des Achats · Application interne · ITUniversity</p>
     </section>
 </main>
 <script>
-    const bouton = document.getElementById("afficherMotDePasse");
-    const motDePasse = document.getElementById("password");
-    bouton.addEventListener("click", () => {
-        const visible = motDePasse.type === "text";
-        motDePasse.type = visible ? "password" : "text";
-        bouton.querySelector("i").className = visible ? "bi bi-eye" : "bi bi-eye-slash";
-        bouton.title = visible ? "Afficher le mot de passe" : "Masquer le mot de passe";
-    });
+    (() => {
+        const bouton = document.getElementById("afficherMotDePasse");
+        const motDePasse = document.getElementById("password");
+        bouton.addEventListener("click", () => {
+            const visible = motDePasse.type === "text";
+            motDePasse.type = visible ? "password" : "text";
+            bouton.querySelector("i").className = visible ? "bi bi-eye" : "bi bi-eye-slash";
+            const libelle = visible ? "Afficher le mot de passe" : "Masquer le mot de passe";
+            bouton.title = libelle;
+            bouton.setAttribute("aria-label", libelle);
+            bouton.setAttribute("aria-pressed", String(!visible));
+            motDePasse.focus();
+        });
+        document.getElementById("formulaireConnexion").addEventListener("submit", () => {
+            const envoi = document.getElementById("boutonConnexion");
+            envoi.disabled = true;
+            envoi.setAttribute("aria-busy", "true");
+            envoi.textContent = envoi.getAttribute("data-loading-label");
+        });
+    })();
 </script>
 </body>
 </html>

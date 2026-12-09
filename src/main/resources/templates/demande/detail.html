@@ -10,11 +10,11 @@
         </div>
         <div class="actions" th:if="${demande.statut.name() == 'BROUILLON' and demande.demandeur.id == utilisateur.id}">
             <form th:action="@{/demandes/{id}/supprimer(id=${demande.id})}" method="post">
-                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Supprimer</button>
+                <button class="btn btn-outline-danger" type="submit">Supprimer</button>
             </form>
             <a th:href="@{/demandes/{id}/modifier(id=${demande.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
             <form th:action="@{/demandes/{id}/soumettre(id=${demande.id})}" method="post">
-                <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Soumettre</button>
+                <button class="btn btn-primary" type="submit">Soumettre</button>
             </form>
         </div>
     </div>
