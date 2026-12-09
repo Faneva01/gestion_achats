@@ -27,7 +27,7 @@
                             </td>
                             <td class="actions">
                                 <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><i class="bi bi-save" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><span th:replace="~{fragments/icones :: icon('save')}"></span></button>
                                 </form>
                             </td>
                         </tr>
@@ -53,7 +53,7 @@
                             </td>
                             <td class="actions">
                                 <form th:id="${formId}" th:action="@{/parametres/seuils/{id}(id=${s.id})}" method="post">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><i class="bi bi-save" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Enregistrer" title="Enregistrer"><span th:replace="~{fragments/icones :: icon('save')}"></span></button>
                                 </form>
                             </td>
                         </tr>

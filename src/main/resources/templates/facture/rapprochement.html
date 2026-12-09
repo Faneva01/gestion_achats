@@ -14,19 +14,19 @@
     </div>
 
     <div class="alert alert-danger d-flex align-items-center gap-2" th:if="${facture.statut.name() == 'BLOQUEE'}">
-        <i class="bi bi-x-octagon fs-4"></i>
+        <span th:replace="~{fragments/icones :: icon('x-circle')}"></span>
         <div><b>Facture bloquée</b> — écart hors tolérance.
             Montant payable proposé : <b th:text="${@fmt.montant(facture.montantPayableAccepte())} + ' Ar TTC'"></b>
             au lieu de <span th:text="${@fmt.montant(facture.totalTTC())} + ' Ar'"></span>.</div>
     </div>
     <div class="alert alert-success" th:if="${facture.montantAPayer != null}">
-        <i class="bi bi-check-circle"></i> Montant à payer : <b th:text="${@fmt.montant(facture.montantAPayer)} + ' Ar TTC'"></b>
+        <span th:replace="~{fragments/icones :: icon('check-circle')}"></span> Montant à payer : <b th:text="${@fmt.montant(facture.montantAPayer)} + ' Ar TTC'"></b>
         <span th:if="${facture.decision != null}" th:text="' — ' + ${facture.decision.libelle}"></span>
     </div>
 
     <div class="card mb-3">
         <div class="card-header">
-            <span>Contrôle BC <i class="bi bi-arrow-left-right"></i> BR (accepté) <i class="bi bi-arrow-left-right"></i> Facture</span>
+            <span>Contrôle BC <span th:replace="~{fragments/icones :: icon('swap')}"></span> BR (accepté) <span th:replace="~{fragments/icones :: icon('swap')}"></span> Facture</span>
             <span class="small text-muted" th:text="${facture.fournisseur.nom} + ' · ' + ${facture.bonCommande.numero} + ' · ' + ${@fmt.date(facture.dateFacture)}"></span>
         </div>
         <div class="table-responsive">
@@ -40,7 +40,7 @@
                     <td class="num" th:text="${@fmt.nombre(l.quantite)}"></td>
                     <td class="num" th:text="${@fmt.montant(l.ligneCommande.prixUnitaire)}"></td>
                     <td class="num" th:text="${@fmt.montant(l.prixUnitaire)}"></td>
-                    <td><i class="bi" th:classappend="${l.conforme} ? 'bi-check-circle text-success' : 'bi-x-circle text-danger'"></i> <span th:text="${l.ecart}"></span></td>
+                    <td><span class="text-success" th:if="${l.conforme}"><span th:replace="~{fragments/icones :: icon('check-circle')}"></span></span><span class="text-danger" th:unless="${l.conforme}"><span th:replace="~{fragments/icones :: icon('x-circle')}"></span></span> <span th:text="${l.ecart}"></span></td>
                     <td class="num fw-bold" th:text="${@fmt.nombre(l.quantitePayable())}"></td>
                 </tr>
                 </tbody>

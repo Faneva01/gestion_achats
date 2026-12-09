@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="alert alert-light border small">
-        <i class="bi bi-info-circle"></i> Tout utilisateur appartient à une direction et peut créer des demandes d'achat.
+        <span th:replace="~{fragments/icones :: icon('info')}"></span> Tout utilisateur appartient à une direction et peut créer des demandes d'achat.
         Les rôles ajoutent des droits (validation N1 pour le directeur, budget, achat, magasin, DG, administration).
     </div>
     <div class="row g-3">
@@ -29,7 +29,7 @@
                                 <span th:if="${u.roles.isEmpty()}" class="text-muted small">Demandes uniquement</span>
                             </td>
                             <td><span class="badge badge-status" th:classappend="${u.actif} ? 'st-valide' : 'st-rejete'" th:text="${u.actif} ? 'ACTIF' : 'INACTIF'"></span></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/utilisateurs(id=${u.id})}" aria-label="Modifier l’utilisateur" title="Modifier l’utilisateur"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/utilisateurs(id=${u.id})}" aria-label="Modifier l’utilisateur" title="Modifier l’utilisateur"><span th:replace="~{fragments/icones :: icon('pencil')}"></span></a></td>
                         </tr>
                         </tbody>
                     </table>

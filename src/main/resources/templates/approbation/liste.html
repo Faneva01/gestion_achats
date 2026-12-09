@@ -11,7 +11,7 @@
     </div>
 
     <div class="alert alert-info small">
-        <i class="bi bi-diagram-3"></i> Niveaux (cumulatifs) :
+        <span th:replace="~{fragments/icones :: icon('diagram')}"></span> Niveaux (cumulatifs) :
         <span th:each="s, i : ${seuils}">
             <b th:text="'N' + ${s.niveau}"></b>
             <th:block th:text="${s.montantMax != null} ? '≤ ' + ${@fmt.montant(s.montantMax)} + ' Ar' : 'au-delà'"></th:block>
@@ -33,7 +33,7 @@
                     <td>
                         <span th:each="n : ${#numbers.sequence(1, d.niveauRequis)}" class="badge me-1"
                               th:classappend="${n <= d.niveauValide} ? 'bg-success' : 'bg-warning text-dark'">
-                            <span th:text="'N' + ${n}"></span> <i class="bi" th:classappend="${n <= d.niveauValide} ? 'bi-check-lg' : 'bi-hourglass-split'"></i></span>
+                            <span th:text="'N' + ${n}"></span> <span th:if="${n <= d.niveauValide}" th:replace="~{fragments/icones :: icon('check')}"></span><span th:unless="${n <= d.niveauValide}" th:replace="~{fragments/icones :: icon('clock')}"></span></span>
                     </td>
                     <td class="actions">
                         <form th:action="@{/approbations/{id}(id=${d.id})}" method="post" class="d-flex gap-2 align-items-center">

@@ -9,8 +9,8 @@
             <div class="text-muted small" th:text="${texte}"></div>
         </div>
         <div class="d-flex gap-2">
-            <a th:href="@{/demandes}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-check"></i> Mes demandes</a>
-            <a th:href="@{/demandes/nouvelle}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Nouvelle demande d'achat</a>
+            <a th:href="@{/demandes}" class="btn btn-outline-primary btn-sm"><span th:replace="~{fragments/icones :: icon('list-check')}"></span> Mes demandes</a>
+            <a th:href="@{/demandes/nouvelle}" class="btn btn-primary btn-sm"><span th:replace="~{fragments/icones :: icon('plus-circle')}"></span> Nouvelle demande d'achat</a>
         </div>
     </div>
 </div>

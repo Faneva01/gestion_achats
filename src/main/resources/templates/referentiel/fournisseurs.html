@@ -23,7 +23,7 @@
                             <td th:text="${f.telephone}"></td>
                             <td th:text="${f.nif}"></td>
                             <td><span class="badge badge-status" th:classappend="${f.actif} ? 'st-valide' : 'st-rejete'" th:text="${f.actif} ? 'ACTIF' : 'INACTIF'"></span></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/fournisseurs(id=${f.id})}" aria-label="Modifier le fournisseur" title="Modifier le fournisseur"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/fournisseurs(id=${f.id})}" aria-label="Modifier le fournisseur" title="Modifier le fournisseur"><span th:replace="~{fragments/icones :: icon('pencil')}"></span></a></td>
                         </tr>
                         </tbody>
                     </table>

@@ -9,9 +9,9 @@
             <h1 th:text="${commande.numero} + ' — ' + ${commande.fournisseur.nom}"></h1>
         </div>
         <div class="actions">
-            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><span th:replace="~{fragments/icones :: icon('printer')}"></span> Imprimer</button>
             <a class="btn btn-primary" th:if="${commande.statut.name() == 'ENVOYE' or commande.statut.name() == 'RECEPTION_PARTIELLE'}"
-               th:href="@{/receptions/nouvelle/{id}(id=${commande.id})}"><i class="bi bi-truck"></i> Réceptionner</a>
+               th:href="@{/receptions/nouvelle/{id}(id=${commande.id})}"><span th:replace="~{fragments/icones :: icon('truck')}"></span> Réceptionner</a>
             <form th:if="${peutEtreCloturee and utilisateur.aUnDesRoles('RESP_ACHAT')}" th:action="@{/commandes/{id}/cloturer(id=${commande.id})}" method="post" class="m-0">
                 <button class="btn btn-dark">Clôturer et marquer la DA terminée</button>
             </form>
@@ -52,7 +52,7 @@
                     <td class="actions">
                         <a th:if="${utilisateur.aUnDesRoles('RESP_ACHAT') and l.quantiteRecue > 0}" class="btn btn-sm"
                            th:classappend="${l.quantiteRefusee + l.quantiteQuarantaine > 0} ? 'btn-outline-danger' : 'btn-outline-secondary'"
-                           th:href="@{/reclamations/nouvelle/{c}/{l}(c=${commande.id}, l=${l.id})}"><i class="bi bi-megaphone"></i> Réclamation</a>
+                           th:href="@{/reclamations/nouvelle/{c}/{l}(c=${commande.id}, l=${l.id})}"><span th:replace="~{fragments/icones :: icon('megaphone')}"></span> Réclamation</a>
                     </td>
                 </tr>
                 </tbody>

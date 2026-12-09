@@ -9,7 +9,7 @@
             <h1 th:text="'Comparaison des fournisseurs — ' + ${demande.reference}"></h1>
         </div>
         <div class="actions">
-            <a th:href="@{/achat/consultations/{id}(id=${demande.id})}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Pro-formas</a>
+            <a th:href="@{/achat/consultations/{id}(id=${demande.id})}" class="btn btn-light"><span th:replace="~{fragments/icones :: icon('arrow-left')}"></span> Pro-formas</a>
         </div>
     </div>
 
@@ -47,12 +47,12 @@
                     </table>
                     <div class="small fw-semibold text-success">Avantages</div>
                     <ul class="pros small">
-                        <li th:each="a : ${o.avantages()}"><i class="bi bi-check-circle-fill"></i><span th:text="${a}"></span></li>
+                        <li th:each="a : ${o.avantages()}"><span th:replace="~{fragments/icones :: icon('check-circle')}"></span><span th:text="${a}"></span></li>
                         <li th:if="${o.avantages().isEmpty()}" class="text-muted">—</li>
                     </ul>
                     <div class="small fw-semibold text-danger">Inconvénients</div>
                     <ul class="cons small mb-0">
-                        <li th:each="i : ${o.inconvenients()}"><i class="bi bi-x-circle-fill"></i><span th:text="${i}"></span></li>
+                        <li th:each="i : ${o.inconvenients()}"><span th:replace="~{fragments/icones :: icon('x-circle')}"></span><span th:text="${i}"></span></li>
                         <li th:if="${o.inconvenients().isEmpty()}" class="text-muted">—</li>
                     </ul>
                 </div>

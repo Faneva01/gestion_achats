@@ -11,7 +11,7 @@
     </div>
 
     <div class="alert alert-secondary small">
-        <i class="bi bi-info-circle"></i> Pour chaque ligne : <b>reçu = accepté + refusé + quarantaine</b>.
+        <span th:replace="~{fragments/icones :: icon('info')}"></span> Pour chaque ligne : <b>reçu = accepté + refusé + quarantaine</b>.
         Seul l'accepté entre dans le stock disponible. Un <b>BRT</b> est généré pour les refus et un <b>RAL</b> pour ce qui reste à livrer.
     </div>
 
@@ -26,7 +26,7 @@
         </div>
 
         <div class="card mb-3">
-            <div class="card-header">Contrôle ligne par ligne (BC <i class="bi bi-arrow-left-right"></i> BL <i class="bi bi-arrow-left-right"></i> réel)</div>
+            <div class="card-header">Contrôle ligne par ligne (BC <span th:replace="~{fragments/icones :: icon('swap')}"></span> BL <span th:replace="~{fragments/icones :: icon('swap')}"></span> réel)</div>
             <div class="table-responsive">
                 <table class="table">
                     <thead><tr><th>Produit</th><th class="num">Commandé</th><th class="num">Reste</th><th class="num">Sur BL</th><th class="num">Reçu réel</th><th class="num">Accepté</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th>Motif / échéance</th></tr></thead>

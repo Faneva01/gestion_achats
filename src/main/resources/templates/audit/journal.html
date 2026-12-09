@@ -9,14 +9,13 @@
             <h1>Journal d'audit</h1>
         </div>
     </div>
-    <div class="card mb-3">
-        <div class="card-body">
-            <form th:action="@{/audit}" method="get" class="filter-bar">
-                <input class="form-control" name="document" th:value="${document}" placeholder="Document (DA-2026-0001, BC-…)">
-                <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
-            </form>
+    <form th:action="@{/audit}" method="get" class="filter-panel">
+        <div class="filter-field">
+            <label class="form-label" for="filtreDocument">Document</label>
+            <input class="form-control" id="filtreDocument" name="document" th:value="${document}" placeholder="Document (DA-2026-0001, BC-…)">
         </div>
-    </div>
+        <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
+    </form>
     <div class="card">
         <div class="table-responsive">
             <table class="table table-sm table-hover">

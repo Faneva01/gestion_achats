@@ -17,32 +17,32 @@ public class MenuService {
     public record MenuSection(String titre, List<MenuItem> items) {
     }
 
-    private static final MenuItem UTILISATEURS = new MenuItem("/admin/utilisateurs", "bi-people", "Utilisateurs & rôles");
-    private static final MenuItem DIRECTIONS = new MenuItem("/admin/directions", "bi-diagram-2", "Directions");
-    private static final MenuItem PARAMETRES = new MenuItem("/parametres", "bi-sliders", "Seuils & paramètres");
-    private static final MenuItem FOURNISSEURS = new MenuItem("/fournisseurs", "bi-building", "Fournisseurs");
-    private static final MenuItem PRODUITS = new MenuItem("/produits", "bi-tags", "Produits");
-    private static final MenuItem BUDGETS = new MenuItem("/budgets", "bi-wallet2", "Budgets");
-    private static final MenuItem VALIDATION_BUDGET = new MenuItem("/finance/validations", "bi-cash-coin", "Validation budgétaire");
-    private static final MenuItem TRAITEMENT_DA = new MenuItem("/achat/demandes", "bi-box-seam", "Vérification stock");
-    private static final MenuItem CONSULTATIONS = new MenuItem("/achat/consultations", "bi-receipt", "Pro-formas & comparaison");
-    private static final MenuItem STOCK = new MenuItem("/stock", "bi-boxes", "État du stock");
-    private static final MenuItem MOUVEMENTS = new MenuItem("/stock/mouvements", "bi-arrow-left-right", "Mouvements");
-    private static final MenuItem APPROBATIONS = new MenuItem("/approbations", "bi-patch-check", "Approbations");
-    private static final MenuItem COMMANDES = new MenuItem("/commandes", "bi-file-earmark-text", "Bons de commande");
-    private static final MenuItem RECEPTIONS = new MenuItem("/receptions", "bi-truck", "Réceptions");
-    private static final MenuItem QUARANTAINE = new MenuItem("/stock/quarantaine", "bi-shield-exclamation", "Quarantaine");
-    private static final MenuItem RECLAMATIONS = new MenuItem("/reclamations", "bi-megaphone", "Réclamations");
-    private static final MenuItem FACTURES = new MenuItem("/factures", "bi-receipt-cutoff", "Factures");
-    private static final MenuItem AUDIT = new MenuItem("/audit", "bi-journal-text", "Journal d'audit");
+    private static final MenuItem UTILISATEURS = new MenuItem("/admin/utilisateurs", "users", "Utilisateurs & rôles");
+    private static final MenuItem DIRECTIONS = new MenuItem("/admin/directions", "diagram", "Directions");
+    private static final MenuItem PARAMETRES = new MenuItem("/parametres", "settings", "Seuils & paramètres");
+    private static final MenuItem FOURNISSEURS = new MenuItem("/fournisseurs", "building", "Fournisseurs");
+    private static final MenuItem PRODUITS = new MenuItem("/produits", "tag", "Produits");
+    private static final MenuItem BUDGETS = new MenuItem("/budgets", "wallet", "Budgets");
+    private static final MenuItem VALIDATION_BUDGET = new MenuItem("/finance/validations", "cash", "Validation budgétaire");
+    private static final MenuItem TRAITEMENT_DA = new MenuItem("/achat/demandes", "package", "Vérification stock");
+    private static final MenuItem CONSULTATIONS = new MenuItem("/achat/consultations", "receipt", "Pro-formas & comparaison");
+    private static final MenuItem STOCK = new MenuItem("/stock", "inbox", "État du stock");
+    private static final MenuItem MOUVEMENTS = new MenuItem("/stock/mouvements", "swap", "Mouvements");
+    private static final MenuItem APPROBATIONS = new MenuItem("/approbations", "check-circle", "Approbations");
+    private static final MenuItem COMMANDES = new MenuItem("/commandes", "clipboard", "Bons de commande");
+    private static final MenuItem RECEPTIONS = new MenuItem("/receptions", "truck", "Réceptions");
+    private static final MenuItem QUARANTAINE = new MenuItem("/stock/quarantaine", "shield-alert", "Quarantaine");
+    private static final MenuItem RECLAMATIONS = new MenuItem("/reclamations", "megaphone", "Réclamations");
+    private static final MenuItem FACTURES = new MenuItem("/factures", "receipt", "Factures");
+    private static final MenuItem AUDIT = new MenuItem("/audit", "book", "Journal d'audit");
 
     public List<MenuSection> construireMenu(Utilisateur utilisateur) {
         List<MenuSection> menu = new ArrayList<>();
         menu.add(new MenuSection(null, List.of(
-                new MenuItem(utilisateur.urlEspace(), "bi-house", "Mon espace"))));
+                new MenuItem(utilisateur.urlEspace(), "home", "Mon espace"))));
         menu.add(new MenuSection("Demandes d'achat", List.of(
-                new MenuItem("/demandes", "bi-list-check", "Mes demandes"),
-                new MenuItem("/demandes/nouvelle", "bi-plus-circle", "Nouvelle demande"))));
+                new MenuItem("/demandes", "list-check", "Mes demandes"),
+                new MenuItem("/demandes/nouvelle", "plus-circle", "Nouvelle demande"))));
 
         Set<String> urlsDejaAjoutees = new HashSet<>();
         for (Role role : Role.values()) {

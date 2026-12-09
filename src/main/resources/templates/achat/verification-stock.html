@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="alert alert-secondary small">
-        <i class="bi bi-info-circle"></i> Pour chaque demande validée par la finance : si le produit est en magasin, on le
+        <span th:replace="~{fragments/icones :: icon('info')}"></span> Pour chaque demande validée par la finance : si le produit est en magasin, on le
         <b>dispatche</b> (la demande est close si tout est servi) ; sinon on <b>lance l'achat</b> (consultation des fournisseurs).
     </div>
 

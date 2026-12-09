@@ -23,7 +23,7 @@
                             <td th:text="${p.unite}"></td>
                             <td class="num" th:text="${@fmt.montant(p.tauxTva)}"></td>
                             <td class="num" th:text="${@fmt.nombre(p.seuilMinimum)}"></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/produits(id=${p.id})}" aria-label="Modifier le produit" title="Modifier le produit"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/produits(id=${p.id})}" aria-label="Modifier le produit" title="Modifier le produit"><span th:replace="~{fragments/icones :: icon('pencil')}"></span></a></td>
                         </tr>
                         </tbody>
                     </table>

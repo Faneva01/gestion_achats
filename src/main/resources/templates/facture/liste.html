@@ -21,7 +21,7 @@
                     <td th:text="${c.fournisseur.nom}"></td>
                     <td class="num" th:text="${@fmt.montant(c.totalTTC())}"></td>
                     <td><span th:replace="~{fragments/composants :: statut(${c.statut})}"></span></td>
-                    <td class="actions"><a class="btn btn-sm btn-primary" th:href="@{/factures/nouvelle/{id}(id=${c.id})}"><i class="bi bi-plus"></i> Saisir la facture</a></td>
+                    <td class="actions"><a class="btn btn-sm btn-primary" th:href="@{/factures/nouvelle/{id}(id=${c.id})}"><span th:replace="~{fragments/icones :: icon('plus')}"></span> Saisir la facture</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -44,7 +44,7 @@
                     <td th:text="${@fmt.date(f.dateEcheance)}"></td>
                     <td><span th:replace="~{fragments/composants :: statut(${f.statut})}"></span></td>
                     <td class="actions"><a class="btn btn-sm" th:classappend="${f.estPayable() or f.statut.name() == 'BLOQUEE'} ? 'btn-primary' : 'btn-light'"
-                           th:href="@{/factures/{id}(id=${f.id})}"><i class="bi" th:classappend="${f.estPayable()} ? 'bi-cash' : 'bi-eye'"></i></a></td>
+                           th:href="@{/factures/{id}(id=${f.id})}" th:attr="aria-label=${f.estPayable()} ? 'Payer la facture' : 'Voir la facture'" th:title="${f.estPayable()} ? 'Payer la facture' : 'Voir la facture'"><span th:if="${f.estPayable()}" th:replace="~{fragments/icones :: icon('cash')}"></span><span th:unless="${f.estPayable()}" th:replace="~{fragments/icones :: icon('eye')}"></span></a></td>
                 </tr>
                 <tr th:if="${factures.isEmpty()}"><td colspan="10" class="text-center text-muted py-4">Aucune facture.</td></tr>
                 </tbody>

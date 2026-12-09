@@ -12,7 +12,7 @@
             <form th:action="@{/demandes/{id}/supprimer(id=${demande.id})}" method="post">
                 <button class="btn btn-outline-danger" type="submit">Supprimer</button>
             </form>
-            <a th:href="@{/demandes/{id}/modifier(id=${demande.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Modifier</a>
+            <a th:href="@{/demandes/{id}/modifier(id=${demande.id})}" class="btn btn-outline-primary"><span th:replace="~{fragments/icones :: icon('pencil')}"></span> Modifier</a>
             <form th:action="@{/demandes/{id}/soumettre(id=${demande.id})}" method="post">
                 <button class="btn btn-primary" type="submit">Soumettre</button>
             </form>
@@ -26,7 +26,7 @@
                     <span class="step"
                           th:classappend="${demande.statut == e} ? 'current' : (${demande.statut.ordre > e.ordre} ? 'done')"
                           th:text="${e.libelle}"></span>
-                    <i class="bi bi-chevron-right arrow" th:unless="${i.last}"></i>
+                    <span th:replace="~{fragments/icones :: icon('chevron-right')}"></span>
                 </th:block>
             </div>
             <div th:if="${demande.statut.name() == 'REJETEE' or demande.statut.name() == 'DISPATCHEE'}">
@@ -98,7 +98,7 @@
                         <li th:each="h : ${historique}">
                             <div class="time" th:text="${@fmt.dateHeure(h.date)} + ' — ' + ${h.utilisateur}"></div>
                             <span th:text="${h.action}"></span>
-                            <span class="text-muted small" th:if="${h.nouvelEtat != null}"><i class="bi bi-arrow-right"></i> <span th:text="${h.nouvelEtat}"></span></span>
+                            <span class="text-muted small" th:if="${h.nouvelEtat != null}"><span th:replace="~{fragments/icones :: icon('arrow-right')}"></span> <span th:text="${h.nouvelEtat}"></span></span>
                             <div class="small text-muted" th:if="${h.motif != null}" th:text="${h.motif}"></div>
                         </li>
                     </ul>

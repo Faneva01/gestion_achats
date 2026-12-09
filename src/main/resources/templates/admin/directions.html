@@ -19,7 +19,7 @@
                         <tr th:each="d : ${directions}">
                             <td th:text="${d.code}"></td>
                             <td th:text="${d.nom}"></td>
-                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/directions(id=${d.id})}" aria-label="Modifier la direction" title="Modifier la direction"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+                            <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/admin/directions(id=${d.id})}" aria-label="Modifier la direction" title="Modifier la direction"><span th:replace="~{fragments/icones :: icon('pencil')}"></span></a></td>
                         </tr>
                         </tbody>
                     </table>

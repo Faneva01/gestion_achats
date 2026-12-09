@@ -22,8 +22,8 @@
                     <td class="num" th:text="${@fmt.montant(d.montantEstime())}"></td>
                     <td><span class="badge" th:classappend="${nb >= minimum} ? 'bg-success' : 'bg-warning text-dark'" th:text="${nb} + ' / ' + ${minimum}"></span></td>
                     <td class="actions">
-                        <a class="btn btn-sm btn-outline-primary" th:href="@{/achat/consultations/{id}(id=${d.id})}"><i class="bi bi-receipt"></i> Pro-formas</a>
-                        <a class="btn btn-sm btn-success" th:if="${nb >= minimum}" th:href="@{/achat/consultations/{id}/comparaison(id=${d.id})}"><i class="bi bi-bar-chart-steps"></i> Comparer</a>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/achat/consultations/{id}(id=${d.id})}"><span th:replace="~{fragments/icones :: icon('receipt')}"></span> Pro-formas</a>
+                        <a class="btn btn-sm btn-success" th:if="${nb >= minimum}" th:href="@{/achat/consultations/{id}/comparaison(id=${d.id})}"><span th:replace="~{fragments/icones :: icon('chart-bar')}"></span> Comparer</a>
                     </td>
                 </tr>
                 <tr th:if="${demandes.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Aucune consultation en cours.</td></tr>

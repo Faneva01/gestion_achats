@@ -9,8 +9,8 @@
             <h1 th:text="${reception.numero} + ' — documents générés'"></h1>
         </div>
         <div class="actions">
-            <a class="btn btn-outline-primary" th:href="@{/commandes/{id}(id=${reception.bonCommande.id})}"><i class="bi bi-file-earmark-text"></i> Voir le BC</a>
-            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+            <a class="btn btn-outline-primary" th:href="@{/commandes/{id}(id=${reception.bonCommande.id})}"><span th:replace="~{fragments/icones :: icon('clipboard')}"></span> Voir le BC</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><span th:replace="~{fragments/icones :: icon('printer')}"></span> Imprimer</button>
         </div>
     </div>
 
@@ -32,7 +32,7 @@
                         </tr>
                         </tbody>
                     </table>
-                    <div class="mt-2 text-success"><i class="bi bi-box-arrow-in-down"></i> Entrée en stock : quantités acceptées.</div>
+                    <div class="mt-2 text-success"><span th:replace="~{fragments/icones :: icon('download')}"></span> Entrée en stock : quantités acceptées.</div>
                 </div>
             </div>
         </div>
@@ -55,7 +55,7 @@
                             </tr>
                             </tbody>
                         </table>
-                        <div class="mt-2 text-danger"><i class="bi bi-box-arrow-up"></i> Retour fournisseur tracé (hors stock).</div>
+                        <div class="mt-2 text-danger"><span th:replace="~{fragments/icones :: icon('upload')}"></span> Retour fournisseur tracé (hors stock).</div>
                     </th:block>
                     <p class="text-muted mb-0" th:if="${reception.numeroRetour == null}">Aucun article refusé.</p>
                 </div>
@@ -81,7 +81,7 @@
                             </tbody>
                         </table>
                         <a th:if="${reception.resteALivrerOuvert}" class="btn btn-sm btn-primary mt-2"
-                           th:href="@{/receptions/nouvelle/{id}(id=${reception.bonCommande.id})}"><i class="bi bi-truck"></i> Réceptionner le reliquat</a>
+                           th:href="@{/receptions/nouvelle/{id}(id=${reception.bonCommande.id})}"><span th:replace="~{fragments/icones :: icon('truck')}"></span> Réceptionner le reliquat</a>
                         <p class="text-muted mt-2 mb-0" th:unless="${reception.resteALivrerOuvert}">Recalculé par une réception plus récente.</p>
                     </th:block>
                     <p class="text-muted mb-0" th:if="${reception.numeroResteALivrer == null}">Commande entièrement livrée.</p>

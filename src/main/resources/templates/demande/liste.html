@@ -9,7 +9,7 @@
             <h1>Demandes d'achat</h1>
         </div>
         <div class="actions">
-            <a th:href="@{/demandes/nouvelle}" class="btn btn-primary"><i class="bi bi-plus"></i> Nouvelle demande</a>
+            <a th:href="@{/demandes/nouvelle}" class="btn btn-primary"><span th:replace="~{fragments/icones :: icon('plus')}"></span> Nouvelle demande</a>
         </div>
     </div>
 
@@ -33,7 +33,7 @@
                     <td class="num" th:text="${@fmt.montant(d.montantEstime())}"></td>
                     <td th:text="${@fmt.date(d.dateSouhaitee)}"></td>
                     <td><span th:replace="~{fragments/composants :: statut(${d.statut})}"></span></td>
-                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/demandes/{id}(id=${d.id})}" aria-label="Voir la demande" title="Voir la demande"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+                    <td class="actions"><a class="btn btn-sm btn-light" th:href="@{/demandes/{id}(id=${d.id})}" aria-label="Voir la demande" title="Voir la demande"><span th:replace="~{fragments/icones :: icon('eye')}"></span></a></td>
                 </tr>
                 <tr th:if="${demandes.isEmpty()}"><td colspan="9" class="text-center text-muted py-4">Aucune demande.</td></tr>
                 </tbody>

@@ -8,16 +8,15 @@
     <title th:text="${titre} + ' — Gestion Achats'">Gestion Achats</title>
     <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 
 <body>
 
 <aside th:fragment="sidebar" class="ga-sidebar" id="barreLaterale" aria-label="Navigation principale" th:style="${roleCouleur != null} ? '--ga-role-color:' + ${roleCouleur}">
-    <div class="brand"><i class="bi bi-cart-check" aria-hidden="true"></i> Gestion Achats</div>
+    <div class="brand"><span th:replace="~{fragments/icones :: icon('cart-check')}"></span> Gestion Achats</div>
     <div class="role-chip" th:if="${espaceLibelle != null}">
-        <i class="bi bi-person-badge" aria-hidden="true"></i> <span th:text="'Espace ' + ${espaceLibelle}"></span>
+        <span th:replace="~{fragments/icones :: icon('user')}"></span> <span th:text="'Espace ' + ${espaceLibelle}"></span>
     </div>
     <th:block th:if="${menu != null}" th:each="section : ${menu}">
         <div class="section-title" th:if="${section.titre != null}" th:text="${section.titre}"></div>
@@ -25,7 +24,7 @@
            th:href="@{${item.url}}"
            th:classappend="${item.url == menuActif} ? 'active'"
            th:attr="aria-current=${item.url == menuActif} ? 'page' : null">
-            <i class="bi" th:classappend="${item.icone}" aria-hidden="true"></i>
+            <svg th:replace="~{fragments/icones :: icon(${item.icone})}"></svg>
             <span th:text="${item.libelle}"></span>
         </a>
     </th:block>
@@ -37,14 +36,14 @@
 <header th:fragment="topbar" class="ga-topbar" th:style="${roleCouleur != null} ? '--ga-role-color:' + ${roleCouleur}">
     <div class="topbar-inner">
         <button type="button" class="nav-toggle" id="boutonMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="barreLaterale">
-            <i class="bi bi-list" aria-hidden="true"></i>
+            <span th:replace="~{fragments/icones :: icon('list')}"></span>
         </button>
         <span class="topbar-direction text-muted small" th:if="${utilisateur != null}">
-            <i class="bi bi-building" aria-hidden="true"></i> <span th:text="${utilisateur.direction.nom}"></span>
+            <span th:replace="~{fragments/icones :: icon('building')}"></span> <span th:text="${utilisateur.direction.nom}"></span>
         </span>
         <div class="topbar-right" th:if="${utilisateur != null}">
             <div class="user-info">
-                <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+                <span th:replace="~{fragments/icones :: icon('user')}"></span>
                 <span class="name" th:text="${utilisateur.nom}"></span>
                 <span class="badge role-badge" th:text="${espaceLibelle}"></span>
             </div>
@@ -57,17 +56,18 @@
 
 <div th:fragment="messages">
     <div class="alert alert-success alert-dismissible fade show" role="status" th:if="${succes != null}">
-        <i class="bi bi-check-circle" aria-hidden="true"></i> <span th:text="${succes}"></span>
+        <span th:replace="~{fragments/icones :: icon('check-circle')}"></span> <span th:text="${succes}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer le message"></button>
     </div>
     <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erreur != null}">
-        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span th:text="${erreur}"></span>
+        <span th:replace="~{fragments/icones :: icon('alert-triangle')}"></span> <span th:text="${erreur}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer le message"></button>
     </div>
 </div>
 
 <th:block th:fragment="scripts">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/select.js}"></script>
     <script>
         // Barre latérale mobile (off-canvas) + anti double-envoi des formulaires POST
         (() => {
