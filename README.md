@@ -6,7 +6,7 @@ journal d'audit.
 
 **Stack** : Spring Boot 4 · Java 21 · PostgreSQL · Thymeleaf · Spring Security
 
-Lancer le projet : voir [guide-lancement.txt](guide-lancement.txt) · Comptes de démo : [comptes-demo.txt](comptes-demo.txt) · Règles métier : [REGLES_GESTION.md](REGLES_GESTION.md)
+Lancer le projet : voir [guide-lancement.txt](guide-lancement.txt) · Comptes de démo : [comptes-demo.txt](comptes-demo.txt) · Règles métier : [REGLES_GESTION.md](REGLES_GESTION.md) · Script de test : [SCRIPT_TEST.md](SCRIPT_TEST.md)
 
 ---
 
