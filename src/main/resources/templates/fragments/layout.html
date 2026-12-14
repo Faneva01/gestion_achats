@@ -101,7 +101,15 @@
             });
             document.querySelectorAll("form").forEach((formulaire) => {
                 if ((formulaire.getAttribute("method") || "get").toLowerCase() !== "post") return;
-                formulaire.addEventListener("submit", () => {
+                formulaire.addEventListener("submit", (e) => {
+                    const bouton = e.submitter;
+                    if (bouton && bouton.name) {
+                        const champ = document.createElement("input");
+                        champ.type = "hidden";
+                        champ.name = bouton.name;
+                        champ.value = bouton.value;
+                        formulaire.appendChild(champ);
+                    }
                     formulaire.querySelectorAll("button[type=submit]").forEach((b) => {
                         b.disabled = true;
                         b.setAttribute("aria-busy", "true");
