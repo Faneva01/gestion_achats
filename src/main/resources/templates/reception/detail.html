@@ -15,29 +15,35 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-lg-4">
-            <div class="card h-100">
+        <div class="col-12">
+            <div class="card">
                 <div class="card-header">Bon de réception (BR) <span class="badge badge-status st-valide">Validé</span></div>
-                <div class="card-body small">
-                    <p class="mb-2"><b th:text="${reception.numero}"></b> du <span th:text="${@fmt.date(reception.dateReception)}"></span>
-                        — <span th:text="${reception.bonCommande.numero}"></span> / BL <span th:text="${reception.numeroBL}"></span></p>
-                    <table class="table table-sm">
-                        <thead><tr><th>Produit</th><th class="num">Reçu</th><th class="num">Accepté</th><th class="num">Quar.</th></tr></thead>
+                <div class="card-body">
+                    <p class="mb-0"><b th:text="${reception.numero}"></b> du <span th:text="${@fmt.date(reception.dateReception)}"></span>
+                        · <span th:text="${reception.bonCommande.numero}"></span> · BL <span th:text="${reception.numeroBL}"></span>
+                        · Réceptionnaire : <span th:text="${reception.receptionnaire.nom}"></span></p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Produit</th><th class="num">Sur BL</th><th class="num">Reçu</th><th class="num">Accepté</th><th class="num">Refusé</th><th class="num">Quarantaine</th><th>Motif</th></tr></thead>
                         <tbody>
                         <tr th:each="l : ${reception.lignes}">
                             <td th:text="${l.ligneCommande.produit.designation}"></td>
+                            <td class="num" th:text="${@fmt.nombre(l.quantiteBL)}"></td>
                             <td class="num" th:text="${@fmt.nombre(l.quantiteRecue)}"></td>
                             <td class="num" th:text="${@fmt.nombre(l.quantiteAcceptee)}"></td>
+                            <td class="num" th:classappend="${l.quantiteRefusee > 0} ? 'text-danger'" th:text="${@fmt.nombre(l.quantiteRefusee)}"></td>
                             <td class="num" th:text="${@fmt.nombre(l.quantiteQuarantaine)}"></td>
+                            <td th:text="${l.motif != null and !l.motif.isBlank()} ? ${l.motif} : 'Conforme'"></td>
                         </tr>
                         </tbody>
                     </table>
-                    <div class="mt-2 text-success"><span th:replace="~{fragments/icones :: icon('download')}"></span> Entrée en stock : quantités acceptées.</div>
                 </div>
+                <div class="card-footer small text-success"><span th:replace="~{fragments/icones :: icon('download')}"></span> Entrée en stock : quantités acceptées.</div>
             </div>
         </div>
 
-        <div class="col-lg-4">
+        <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header">Bon de retour (BRT)
                     <span class="badge badge-status" th:classappend="${reception.numeroRetour != null} ? 'st-attente' : 'st-brouillon'" th:text="${reception.numeroRetour != null} ? 'À retourner' : 'Aucun'"></span>
@@ -62,7 +68,7 @@
             </div>
         </div>
 
-        <div class="col-lg-4">
+        <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header">Reste à livrer (RAL)
                     <span class="badge badge-status" th:classappend="${reception.resteALivrerOuvert} ? 'st-attente' : 'st-brouillon'"
