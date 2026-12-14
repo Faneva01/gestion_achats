@@ -41,7 +41,7 @@ flowchart TD
 
 | # | Étape | Qui | Règles métier | Résultat |
 |---|---|---|---|---|
-| 1 | **Demande d'achat (DA)** | Tout utilisateur | Brouillon modifiable, puis soumission. Les matières premières sont réservées à la Direction Achats. | DA `SOUMISE` |
+| 1 | **Demande d'achat (DA)** | Tout utilisateur | Brouillon modifiable, puis soumission. Les matières premières sont réservées au Responsable achat. | DA `SOUMISE` |
 | 2 | **Validation budgétaire** | ≤ 100 000 Ar : Chef comptable · au-delà : Direction financière | Le créateur ne peut pas valider sa propre DA. Le budget de la direction doit suffire. Motif obligatoire en cas de rejet. | `VALIDEE_FINANCE` ou `REJETEE` |
 | 3 | **Vérification du stock** | Responsable achat | Si le stock suffit, la DA est servie (sortie de stock). Sinon, seul le manquant est acheté. | `DISPATCHEE` ou `EN_CONSULTATION` |
 | 4 | **Consultation fournisseurs** | Responsable achat | Au moins 3 pro-formas, une par fournisseur. Comparaison selon les critères choisis (prix, délai de livraison, délai de paiement, qualité). Choix justifié. | `EN_APPROBATION` |
